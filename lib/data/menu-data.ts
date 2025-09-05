@@ -40,7 +40,7 @@ export const menuData: Product[] = [
     price: 25,
     description: "Rich and bold espresso shot",
     descriptionAr: "جرعة إسبريسو غنية وقوية",
-    image: "/espresso-coffee-cup.png",
+    image: "/assets/drinks/drink3.jpeg",
     category: "drinks",
   },
   {
@@ -50,7 +50,7 @@ export const menuData: Product[] = [
     price: 35,
     description: "Classic cappuccino with steamed milk foam",
     descriptionAr: "كابتشينو كلاسيكي مع رغوة الحليب المبخر",
-    image: "/cappuccino-coffee-with-foam-art.jpg",
+    image: "/assets/drinks/drink4.jpeg",
     category: "drinks",
   },
   {
@@ -60,7 +60,7 @@ export const menuData: Product[] = [
     price: 38,
     description: "Smooth iced latte with premium coffee beans",
     descriptionAr: "لاتيه مثلج ناعم مع حبوب القهوة المميزة",
-    image: "/placeholder-oix6l.png",
+    image: "/assets/drinks/drink5.jpeg",
     category: "drinks",
   },
 
@@ -93,7 +93,7 @@ export const menuData: Product[] = [
     price: 60,
     description: "Creamy New York style cheesecake",
     descriptionAr: "تشيز كيك كريمي على طريقة نيويورك",
-    image: "/creamy-cheesecake-slice.jpg",
+    image: "/assets/cakes/cake3.jpeg",
     category: "cakes",
   },
   {
@@ -103,7 +103,7 @@ export const menuData: Product[] = [
     price: 70,
     description: "Classic Italian tiramisu with coffee-soaked ladyfingers",
     descriptionAr: "تيراميسو إيطالي كلاسيكي مع أصابع السيدة المنقوعة بالقهوة",
-    image: "/tiramisu-dessert-with-cocoa-powder.jpg",
+    image: "/assets/cakes/cake4.jpeg",
     category: "cakes",
   },
 
@@ -115,7 +115,7 @@ export const menuData: Product[] = [
     price: 85,
     description: "Triple-layered sandwich with turkey, bacon, lettuce and tomato",
     descriptionAr: "ساندويتش ثلاثي الطبقات مع الديك الرومي والبيكون والخس والطماطم",
-    image: "/placeholder-tlf0g.png",
+    image: "/assets/sandwiches/sandwich1.jpeg",
     category: "sandwiches",
   },
   {
@@ -125,7 +125,7 @@ export const menuData: Product[] = [
     price: 75,
     description: "Grilled chicken breast with fresh vegetables",
     descriptionAr: "صدر دجاج مشوي مع الخضار الطازجة",
-    image: "/placeholder-ess06.png",
+    image: "/assets/sandwiches/sandwich2.jpeg",
     category: "sandwiches",
   },
   {
@@ -135,7 +135,7 @@ export const menuData: Product[] = [
     price: 70,
     description: "Tuna salad sandwich with melted cheese",
     descriptionAr: "ساندويتش سلطة التونة مع الجبن الذائب",
-    image: "/placeholder-g2d6q.png",
+    image: "/assets/sandwiches/sandwich3.jpeg",
     category: "sandwiches",
   },
   {
@@ -145,7 +145,7 @@ export const menuData: Product[] = [
     price: 65,
     description: "Fresh vegetables with hummus and avocado",
     descriptionAr: "خضار طازجة مع الحمص والأفوكادو",
-    image: "/placeholder-zr2z4.png",
+    image: "/assets/drinks/drink6.jpeg",
     category: "sandwiches",
   },
 ]

@@ -1,16 +1,17 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Geist_Sans, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
 import { NextIntlClientProvider } from "next-intl"
 import { getMessages, getLocale } from "next-intl/server"
 import { Navbar } from "@/components/navigation/navbar"
 import { Footer } from "@/components/navigation/footer"
+import { Toaster } from "@/components/ui/toaster"
 import "./globals.css"
 
 // --- FONT LOADERS MUST BE TOP-LEVEL ---
-const geistSans = Geist_Sans({
+const geistSans = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans",
 })
@@ -45,6 +46,7 @@ export default async function RootLayout({
             <Footer />
           </div>
         </NextIntlClientProvider>
+        <Toaster />
         <Analytics />
       </body>
     </html>
