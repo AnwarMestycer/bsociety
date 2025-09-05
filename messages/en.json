@@ -1,0 +1,122 @@
+{
+  "navigation": {
+    "home": "Home",
+    "menu": "Menu",
+    "reservation": "Reservation",
+    "about": "About Us",
+    "contact": "Contact",
+    "login": "Login",
+    "cart": "Cart"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "search": "Search",
+    "filter": "Filter",
+    "all": "All",
+    "price": "Price",
+    "quantity": "Quantity",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "deliveryFee": "Delivery Fee",
+    "egp": "EGP"
+  },
+  "home": {
+    "hero": {
+      "title": "Welcome to B'society",
+      "subtitle": "Premium Coffee Experience",
+      "description": "Discover exceptional coffee in an elegant atmosphere. From artisanal espresso to gourmet desserts, we craft every moment with passion.",
+      "exploreMenu": "Explore Menu",
+      "bookRoom": "Book a Room"
+    },
+    "features": {
+      "title": "Why Choose B'society?",
+      "premiumCoffee": {
+        "title": "Premium Coffee",
+        "description": "Expertly crafted beverages using the finest beans"
+      },
+      "elegantAmbiance": {
+        "title": "Elegant Ambiance",
+        "description": "Modern spaces perfect for work, meetings, or relaxation"
+      },
+      "freshDesserts": {
+        "title": "Fresh Desserts",
+        "description": "Artisanal cakes and pastries made daily"
+      }
+    },
+    "gallery": {
+      "title": "Our Spaces",
+      "description": "Experience comfort and style in every corner"
+    }
+  },
+  "menu": {
+    "title": "Our Menu",
+    "description": "Discover our carefully curated selection of beverages and treats",
+    "categories": {
+      "hotDrinks": "Hot Drinks",
+      "coldDrinks": "Cold Drinks",
+      "cakes": "Cakes & Desserts",
+      "sandwiches": "Sandwiches"
+    },
+    "addToCart": "Add to Cart",
+    "searchPlaceholder": "Search menu items..."
+  },
+  "cart": {
+    "title": "Your Cart",
+    "empty": "Your cart is empty",
+    "continueShopping": "Continue Shopping",
+    "checkout": "Proceed to Checkout",
+    "orderSummary": "Order Summary",
+    "customerInfo": "Customer Information",
+    "name": "Full Name",
+    "phone": "Phone Number",
+    "email": "Email (Optional)",
+    "address": "Delivery Address",
+    "placeOrder": "Place Order",
+    "orderPlaced": "Order placed successfully!",
+    "remove": "Remove"
+  },
+  "reservation": {
+    "title": "Room Reservations",
+    "description": "Book our premium spaces for meetings, events, or private gatherings",
+    "capacity": "Capacity",
+    "people": "people",
+    "fullDay": "Full Day",
+    "halfDay": "Half Day",
+    "amenities": "Amenities",
+    "bookNow": "Book Now",
+    "form": {
+      "title": "Book Room",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "phone": "Phone Number",
+      "date": "Reservation Date",
+      "duration": "Duration",
+      "timePeriod": "Time Period",
+      "firstHalf": "First Half (9 AM - 2 PM)",
+      "secondHalf": "Second Half (2 PM - 9 PM)",
+      "notes": "Special Notes (Optional)",
+      "totalPrice": "Total Price",
+      "submit": "Confirm Reservation",
+      "success": "Reservation confirmed successfully!"
+    }
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "contactInfo": "Contact Information",
+    "followUs": "Follow Us",
+    "openingHours": "Opening Hours",
+    "weekdays": "Monday - Friday: 7:00 AM - 11:00 PM",
+    "weekends": "Saturday - Sunday: 8:00 AM - 12:00 AM",
+    "address": "123 Coffee Street, Cairo, Egypt",
+    "phone": "+20 123 456 7890",
+    "email": "info@bsociety.com",
+    "rights": "© 2024 B'society. All rights reserved."
+  }
+}
