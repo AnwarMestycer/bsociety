@@ -74,7 +74,7 @@ export default function AboutPage() {
             </div>
             <div className="relative">
               <Image
-                src="/assets/rooms/room_red_boost.jpeg"
+                src="/assets/rooms/room_yellow_boost.jpeg"
                 alt="Our Story"
                 width={600}
                 height={400}
