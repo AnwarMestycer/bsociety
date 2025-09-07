@@ -2,64 +2,114 @@
 
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Plus, Coffee, Cake, Glass } from "lucide-react"
 import { useCartStore } from "@/lib/store/cart-store"
-import type { Product } from "@/lib/data/menu-data"
-import { Plus } from "lucide-react"
+import { useLocale } from "next-intl"
+
+interface Product {
+  id: string
+  name_en: string
+  name_ar: string
+  price: number
+  image: string
+  category: string
+  description_en?: string
+  description_ar?: string
+  is_available: boolean
+}
 
 interface ProductCardProps {
   product: Product
-  language?: "en" | "ar"
 }
 
-export function ProductCard({ product, language = "en" }: ProductCardProps) {
-  const addItem = useCartStore((state) => state.addItem)
+export function ProductCard({ product }: ProductCardProps) {
+  const { addItem } = useCartStore()
+  const language = useLocale()
+
+  const getCategoryIcon = (category: string) => {
+    switch (category.toLowerCase()) {
+      case "drinks":
+        return <Glass className="h-4 w-4" />
+      case "cakes":
+        return <Cake className="h-4 w-4" />
+      case "sandwiches":
+        return <Coffee className="h-4 w-4" />
+      default:
+        return <Coffee className="h-4 w-4" />
+    }
+  }
+
+  const getCategoryColor = (category: string) => {
+    switch (category.toLowerCase()) {
+      case "drinks":
+        return "bg-blue-100 text-blue-800"
+      case "cakes":
+        return "bg-pink-100 text-pink-800"
+      case "sandwiches":
+        return "bg-green-100 text-green-800"
+      default:
+        return "bg-gray-100 text-gray-800"
+    }
+  }
 
   const handleAddToCart = () => {
     addItem({
       id: product.id,
-      name: product.name,
-      nameAr: product.nameAr,
+      name: product.name_en,
+      nameAr: product.name_ar,
       price: product.price,
       image: product.image,
       category: product.category,
     })
   }
 
-  const displayName = language === "ar" ? product.nameAr : product.name
-  const displayDescription = language === "ar" ? product.descriptionAr : product.description
-
   return (
-    <Card className="overflow-hidden group hover:shadow-lg transition-shadow duration-300">
-      <div className="relative h-48 overflow-hidden">
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-200">
+      <div className="relative h-48">
         <Image
-          src={product.image || "/placeholder.svg"}
-          alt={displayName}
+          src={product.image || "/assets/logo-bsociety.jpg"}
+          alt={language === "ar" ? product.name_ar : product.name_en}
           fill
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
+          className="object-cover"
         />
-        {product.featured && (
-          <Badge className="absolute top-2 left-2 bg-secondary text-secondary-foreground">
-            {language === "ar" ? "مميز" : "Featured"}
+        <div className="absolute top-2 right-2">
+          <Badge className={getCategoryColor(product.category)}>
+            {getCategoryIcon(product.category)}
+            <span className="ml-1">{product.category}</span>
           </Badge>
+        </div>
+        {!product.is_available && (
+          <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+            <Badge variant="secondary">Unavailable</Badge>
+          </div>
         )}
       </div>
-
-      <CardContent className="p-4">
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="font-semibold text-lg text-balance">{displayName}</h3>
-          <span className="text-lg font-bold text-primary">{product.price} EGP</span>
+      <CardHeader>
+        <CardTitle className="text-lg">
+          {language === "ar" ? product.name_ar : product.name_en}
+        </CardTitle>
+        {product.description_en && (
+          <p className="text-sm text-gray-600 line-clamp-2">
+            {language === "ar" ? product.description_ar : product.description_en}
+          </p>
+        )}
+      </CardHeader>
+      <CardContent>
+        <div className="flex justify-between items-center">
+          <span className="text-2xl font-bold text-primary">EGP {product.price}</span>
+          <Button
+            onClick={handleAddToCart}
+            disabled={!product.is_available}
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            <Plus className="h-4 w-4" />
+            Add to Cart
+          </Button>
         </div>
-        <p className="text-sm text-muted-foreground leading-relaxed text-pretty">{displayDescription}</p>
       </CardContent>
-
-      <CardFooter className="p-4 pt-0">
-        <Button onClick={handleAddToCart} className="w-full bg-primary hover:bg-primary/90" size="sm">
-          <Plus className="w-4 h-4 mr-2" />
-          {language === "ar" ? "أضف للسلة" : "Add to Cart"}
-        </Button>
-      </CardFooter>
     </Card>
   )
 }
