@@ -8,21 +8,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useCartStore, branches } from "@/lib/store/cart-store"
 import { Minus, Plus, Trash2, ShoppingBag, MapPin, Phone, CheckCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import { useLocale } from "next-intl"
+import { CustomerInfoForm } from "@/components/cart/customer-info"
 
 export default function CartPage() {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
+  const [showCustomerForm, setShowCustomerForm] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [orderSubmitted, setOrderSubmitted] = useState(false)
 
@@ -37,14 +31,19 @@ export default function CartPage() {
     setOrderType,
     setSelectedBranch,
   } = useCartStore()
-  
-  const language = useLocale()
+  const language = "en" // This will be dynamic with i18n later
 
   const deliveryCost = 15
   const totalPrice = getTotalPrice()
   const finalTotal = totalPrice + (totalPrice > 0 && orderType === "delivery" ? deliveryCost : 0)
 
-  const handleConfirmOrder = async () => {
+  const handleConfirmOrder = async (customerInfo: {
+    name: string
+    phone: string
+    email: string
+    address: string
+    notes: string
+  }) => {
     if (items.length === 0) return
 
     setIsSubmitting(true)
@@ -52,7 +51,7 @@ export default function CartPage() {
     try {
       const supabase = createClient()
 
-      // Create order object
+      // Create order object with customer info
       const orderData = {
         items: items.map((item) => ({
           id: item.id,
@@ -70,24 +69,33 @@ export default function CartPage() {
         branch_address: selectedBranch ? (language === "ar" ? selectedBranch.addressAr : selectedBranch.address) : null,
         branch_phone: selectedBranch?.phone || null,
         delivery_cost: orderType === "delivery" ? deliveryCost : 0,
+        customer_name: customerInfo.name,
+        customer_phone: customerInfo.phone,
+        customer_email: customerInfo.email || null,
+        delivery_address: orderType === "delivery" ? customerInfo.address : null,
+        notes: customerInfo.notes || null,
         status: "pending",
         created_at: new Date().toISOString(),
       }
 
-      const { error } = await supabase.from("orders").insert([orderData])
+
+      const { data, error } = await supabase.from("orders").insert([orderData]).select()
 
       if (error) {
-        console.error("Error creating order:", error)
-        alert("Failed to place order. Please try again.")
+        console.error("[v0] Supabase error:", error)
+        alert(`Failed to place order: ${error.message}`)
         return
       }
+
+      console.log("[v0] Order created successfully:", data)
 
       // Clear cart and show success
       clearCart()
       setOrderSubmitted(true)
+      setShowCustomerForm(false)
       setShowConfirmDialog(false)
     } catch (error) {
-      console.error("Error:", error)
+      console.error("[v0] Error placing order:", error)
       alert("Failed to place order. Please try again.")
     } finally {
       setIsSubmitting(false)
@@ -290,7 +298,7 @@ export default function CartPage() {
                   className="w-full"
                   size="lg"
                   disabled={orderType === "pickup" && !selectedBranch}
-                  onClick={() => setShowConfirmDialog(true)}
+                  onClick={() => setShowCustomerForm(true)}
                 >
                   Confirm Order
                 </Button>
@@ -304,59 +312,20 @@ export default function CartPage() {
         </div>
       </div>
 
-      {/* Confirmation Dialog */}
-      <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-        <DialogContent>
+      {/* Customer Info Form Dialog */}
+      <Dialog open={showCustomerForm} onOpenChange={setShowCustomerForm}>
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Confirm Your Order</DialogTitle>
-            <DialogDescription>Please review your order details before confirming.</DialogDescription>
+            <DialogTitle>Complete Your Order</DialogTitle>
+            <DialogDescription>Please provide your contact information to place the order.</DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-medium mb-2">Order Type:</h4>
-              <p className="text-sm text-muted-foreground capitalize">{orderType}</p>
-              {orderType === "pickup" && selectedBranch && (
-                <div className="mt-2 text-sm">
-                  <p className="font-medium">{language === "ar" ? selectedBranch.nameAr : selectedBranch.name}</p>
-                  <p className="text-muted-foreground">
-                    {language === "ar" ? selectedBranch.addressAr : selectedBranch.address}
-                  </p>
-                  <p className="text-muted-foreground">{selectedBranch.phone}</p>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <h4 className="font-medium mb-2">Items ({items.length}):</h4>
-              <div className="space-y-1 text-sm">
-                {items.map((item) => (
-                  <div key={item.id} className="flex justify-between">
-                    <span>
-                      {language === "ar" ? item.nameAr : item.name} x{item.quantity}
-                    </span>
-                    <span>{item.price * item.quantity} EGP</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <Separator />
-
-            <div className="flex justify-between font-bold">
-              <span>Total:</span>
-              <span>{finalTotal} EGP</span>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowConfirmDialog(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleConfirmOrder} disabled={isSubmitting}>
-              {isSubmitting ? "Placing Order..." : "Confirm Order"}
-            </Button>
-          </DialogFooter>
+          <CustomerInfoForm
+            orderType={orderType}
+            onSubmit={handleConfirmOrder}
+            onCancel={() => setShowCustomerForm(false)}
+            isSubmitting={isSubmitting}
+          />
         </DialogContent>
       </Dialog>
     </div>

@@ -1,45 +1,53 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Coffee, Cake, Glasses, Sandwich } from "lucide-react"
-import { useLocale } from "next-intl"
+import { Input } from "@/components/ui/input"
+import { Search } from "lucide-react"
+import type { Category } from "@/lib/services/supabase-service"
 
 interface MenuFiltersProps {
   selectedCategory: string
   onCategoryChange: (category: string) => void
+  searchQuery: string
+  onSearchChange: (query: string) => void
+  language?: "en" | "ar"
+  categories: Category[]
 }
 
-export function MenuFilters({ selectedCategory, onCategoryChange }: MenuFiltersProps) {
-  const language = useLocale()
-
-  const categories = [
-    { id: "all", name: "All", nameAr: "الكل", icon: Coffee },
-    { id: "drinks", name: "Drinks", nameAr: "المشروبات", icon: Glasses },
-    { id: "cakes", name: "Cakes", nameAr: "الكيك", icon: Cake },
-    { id: "sandwiches", name: "Sandwiches", nameAr: "الساندويتشات", icon: Sandwich },
-  ]
-
+export function MenuFilters({
+  selectedCategory,
+  onCategoryChange,
+  searchQuery,
+  onSearchChange,
+  language = "en",
+  categories,
+}: MenuFiltersProps) {
   return (
-    <div className="flex flex-wrap gap-2 mb-6">
-      {categories.map((category) => {
-        const Icon = category.icon
-        const isSelected = selectedCategory === category.id
-        
-        return (
+    <div className="space-y-6">
+      {/* Search */}
+      <div className="relative max-w-md mx-auto">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+        <Input
+          placeholder={language === "ar" ? "ابحث في القائمة..." : "Search menu..."}
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
+      {/* Category Filters */}
+      <div className="flex flex-wrap justify-center gap-2">
+        {categories.map((category) => (
           <Button
             key={category.id}
-            variant={isSelected ? "default" : "outline"}
-            size="sm"
+            variant={selectedCategory === category.id ? "default" : "outline"}
             onClick={() => onCategoryChange(category.id)}
-            className="flex items-center gap-2"
+            className="min-w-0"
           >
-            <Icon className="h-4 w-4" />
-            {language === "ar" ? category.nameAr : category.name}
-            {isSelected && <Badge variant="secondary" className="ml-1">•</Badge>}
+            {language === "ar" ? category.name_ar : category.name_en}
           </Button>
-        )
-      })}
+        ))}
+      </div>
     </div>
   )
 }

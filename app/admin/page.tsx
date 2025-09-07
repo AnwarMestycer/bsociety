@@ -16,19 +16,7 @@ export default async function AdminDashboard() {
   // Get recent orders
   const { data: recentOrders } = await supabase
     .from("orders")
-    .select(`
-      id,
-      customer_name,
-      total_amount,
-      status,
-      created_at,
-      order_items (
-        quantity,
-        products (
-          name_en
-        )
-      )
-    `)
+    .select(`*`)
     .order("created_at", { ascending: false })
     .limit(5)
 

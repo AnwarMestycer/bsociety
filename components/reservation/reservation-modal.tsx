@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Calendar, Clock, Users, MapPin, Wifi, Coffee, Monitor, AlertCircle } from "lucide-react"
+import { Calendar, Wifi, Coffee, Monitor, AlertCircle } from "lucide-react"
 import { useLocale } from "next-intl"
 
 interface Room {
@@ -102,7 +102,7 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
     e.preventDefault()
     
     if (!validateForm() || !room) return
-
+console.log(formData)
     onSubmit({
       ...formData,
       roomId: room.id,
@@ -112,13 +112,13 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
 
   const getMinDate = () => {
     const today = new Date()
-    const minDate = new Date(today.getTime() + (room?.bookingRules.minAdvanceHours || 2) * 60 * 60 * 1000)
+    const minDate = new Date(today.getTime() + (room?.bookingRules?.minAdvanceHours || 2) * 60 * 60 * 1000)
     return minDate.toISOString().split('T')[0]
   }
 
   const getMaxDate = () => {
     const today = new Date()
-    const maxDate = new Date(today.getTime() + (room?.bookingRules.maxAdvanceDays || 30) * 24 * 60 * 60 * 1000)
+    const maxDate = new Date(today.getTime() + (room?.bookingRules?.maxAdvanceDays || 30) * 24 * 60 * 60 * 1000)
     return maxDate.toISOString().split('T')[0]
   }
 
@@ -219,7 +219,7 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
                 />
                 {errors.date && <p className="text-sm text-red-500 mt-1">{errors.date}</p>}
                 <p className="text-xs text-gray-500 mt-1">
-                  Book at least {room.bookingRules.minAdvanceHours} hours in advance
+                  Book at least 4 hours in advance
                 </p>
               </div>
 
@@ -236,6 +236,10 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="second_half" id="second_half" />
                     <Label htmlFor="second_half">Second Half (2 PM - 9 PM)</Label>
+                  </div>
+                   <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="full_day" id="full_day" />
+                    <Label htmlFor="full_day">Full day (9 AM - 9 PM)</Label>
                   </div>
                 </RadioGroup>
                 {errors.timePeriod && <p className="text-sm text-red-500 mt-1">{errors.timePeriod}</p>}
@@ -311,15 +315,15 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
                   </div>
                   <div className="flex justify-between">
                     <span>Duration:</span>
-                    <span className="font-medium">{room.duration.replace("_", " ")}</span>
+                    <span className="font-medium">{room.duration?.replace("_", " ")}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Operating Hours:</span>
-                    <span className="font-medium">{room.operatingHours.start} - {room.operatingHours.end}</span>
+                    <span className="font-medium">{room.operatingHours?.start} - {room.operatingHours?.end}</span>
                   </div>
                   <div className="flex justify-between font-bold text-lg">
                     <span>Total Price:</span>
-                    <span>EGP {room.price}</span>
+                    <span>EGP {room?.price}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -330,7 +334,7 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-2">
-                    {room.amenities.map((amenity, index) => (
+                    {room?.amenities?.map((amenity, index) => (
                       <div key={index} className="flex items-center gap-2 text-sm">
                         {getAmenityIcon(amenity)}
                         <span>{amenity}</span>
@@ -350,15 +354,15 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
                 <CardContent className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span>Min. Advance Booking:</span>
-                    <span>{room.bookingRules.minAdvanceHours} hours</span>
+                    <span>{room?.bookingRules?.minAdvanceHours} hours</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Max. Advance Booking:</span>
-                    <span>{room.bookingRules.maxAdvanceDays} days</span>
+                    <span>{room?.bookingRules?.maxAdvanceDays} days</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Free Cancellation:</span>
-                    <span>Up to {room.bookingRules.cancellationHours} hours before</span>
+                    <span>Up to {room?.bookingRules?.cancellationHours} hours before</span>
                   </div>
                 </CardContent>
               </Card>

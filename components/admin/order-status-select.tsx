@@ -16,6 +16,7 @@ export function OrderStatusSelect({ orderId, currentStatus }: OrderStatusSelectP
   const supabase = createClient()
 
   const handleStatusChange = async (newStatus: string) => {
+    if (newStatus === currentStatus) return;
     setIsUpdating(true)
     try {
       const { error } = await supabase.from("orders").update({ status: newStatus }).eq("id", orderId)

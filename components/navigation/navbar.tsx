@@ -1,77 +1,95 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { useTranslations, useLocale } from "next-intl"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { Menu, ShoppingCart, Globe, LogOut } from "lucide-react"
-import { useCartStore } from "@/lib/store/cart-store"
-import { createClient } from "@/lib/supabase/client"
-import { LogoutDialog } from "@/components/ui/logout-dialog"
-import { User } from "@supabase/supabase-js"
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useTranslations, useLocale } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Menu,
+  ShoppingCart,
+  Globe,
+  LogOut,
+  Settings,
+  User,
+} from "lucide-react";
+import { useCartStore } from "@/lib/store/cart-store";
+import { createClient } from "@/lib/supabase/client";
+import { LogoutDialog } from "@/components/ui/logout-dialog";
+import { User as SupabaseUser } from "@supabase/supabase-js";
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [isClient, setIsClient] = useState(false)
-  const [user, setUser] = useState<User | null>(null)
-  const [showLogoutDialog, setShowLogoutDialog] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const cartItemCount = useCartStore((state) => state.getTotalItems())
-  const t = useTranslations("navigation")
-  const locale = useLocale()
+  const [isOpen, setIsOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const cartItemCount = useCartStore((state) => state.getTotalItems());
+  const t = useTranslations("navigation");
+  const locale = useLocale();
 
   // Prevent hydration mismatch by only rendering cart badge on client
   useEffect(() => {
-    setIsClient(true)
-    
+    setIsClient(true);
+
     // Check if user is authenticated
-    const supabase = createClient()
-    
+    const supabase = createClient();
+
     const checkUser = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
-        setUser(session?.user || null)
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        setUser(session?.user || null);
       } catch (error) {
-        console.error('Error checking user session:', error)
-        setUser(null)
+        console.error("Error checking user session:", error);
+        setUser(null);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
-    
-    checkUser()
+    };
+
+    checkUser();
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setUser(session?.user || null)
-        setLoading(false)
-      }
-    )
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user || null);
+      setLoading(false);
+    });
 
-    return () => subscription.unsubscribe()
-  }, [])
+    return () => subscription.unsubscribe();
+  }, []);
 
   const switchLanguage = (newLocale: string) => {
     // Set the locale cookie
-    document.cookie = `locale=${newLocale}; path=/; max-age=31536000`
-    
+    document.cookie = `locale=${newLocale}; path=/; max-age=31536000`;
+
     // Reload the page to apply the new locale
-    window.location.reload()
-  }
+    window.location.reload();
+  };
 
   const handleLogout = () => {
-    setShowLogoutDialog(true)
-  }
+    setShowLogoutDialog(true);
+  };
 
   const handleMobileLogout = () => {
-    setShowLogoutDialog(true)
-    setIsOpen(false)
-  }
+    setShowLogoutDialog(true);
+    setIsOpen(false);
+  };
+
+
 
   return (
     <nav className="bg-white shadow-sm border-b">
@@ -86,7 +104,9 @@ export function Navbar() {
               height={40}
               className="rounded-full"
             />
-            <span className="ml-2 text-xl font-bold text-primary">B'society</span>
+            <span className="ml-2 text-xl font-bold text-primary">
+              B'society
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -134,14 +154,14 @@ export function Navbar() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem 
-                  onClick={() => switchLanguage("en")} 
+                <DropdownMenuItem
+                  onClick={() => switchLanguage("en")}
                   className={locale === "en" ? "bg-accent" : ""}
                 >
                   <span>English</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={() => switchLanguage("ar")} 
+                <DropdownMenuItem
+                  onClick={() => switchLanguage("ar")}
                   className={locale === "ar" ? "bg-accent" : ""}
                 >
                   <span>العربية</span>
@@ -165,21 +185,44 @@ export function Navbar() {
               )}
             </Link>
 
-            {/* Login/Logout - Desktop */}
+            {/* User Avatar/Login - Desktop */}
             {!loading && (
               <>
                 {user ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <div className="cursor-pointer text-black font-medium text-center rounded-full p-2">
+                          Admin
+                        </div>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className="w-56"
+                      align="end"
+                      forceMount
+                    >
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin" className="flex items-center">
+                          <Settings className="mr-2 h-4 w-4" />
+                          <span>Admin Panel</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={handleLogout}
+                        className="text-red-600"
+                      >
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>{t("logout") || "Logout"}</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
                   <Button
+                    asChild
                     variant="outline"
                     size="sm"
                     className="hidden md:inline-flex bg-transparent"
-                    onClick={handleLogout}
                   >
-                    <LogOut className="h-4 w-4 mr-2" />
-                    {t("logout") || "Logout"}
-                  </Button>
-                ) : (
-                  <Button asChild variant="outline" size="sm" className="hidden md:inline-flex bg-transparent">
                     <Link href="/auth/login">{t("login")}</Link>
                   </Button>
                 )}
@@ -196,6 +239,21 @@ export function Navbar() {
               </SheetTrigger>
               <SheetContent side="right" className="w-[300px] sm:w-[400px]">
                 <div className="flex flex-col space-y-4 mt-8">
+                  {/* User info in mobile menu */}
+                  {user && (
+                    <div className="flex items-center space-x-3 pb-4 border-b">
+                     <div className="text-blue-500 font-extrabold text-center border-2 border-blue-500 rounded-full p-2">
+                          Admin
+                        </div>
+                      <div className="flex flex-col">
+                        <p className="text-sm font-medium">
+                          {user.user_metadata?.full_name || user.email}
+                        </p>
+                        <p className="text-xs text-gray-500">{user.email}</p>
+                      </div>
+                    </div>
+                  )}
+
                   <Link
                     href="/"
                     className="text-lg font-medium text-gray-700 hover:text-primary transition-colors duration-200"
@@ -231,7 +289,7 @@ export function Navbar() {
                   >
                     {t("contact")}
                   </Link>
-                  
+
                   {/* Cart in Mobile Menu */}
                   <div className="pt-4 border-t">
                     <Link
@@ -248,19 +306,29 @@ export function Navbar() {
                       )}
                     </Link>
                   </div>
-                  
-                  {/* Login/Logout - Mobile */}
+
+                  {/* Admin/Login/Logout - Mobile */}
                   {!loading && (
-                    <div className="pt-4 border-t">
+                    <div className="pt-4 border-t space-y-2">
                       {user ? (
-                        <Button
-                          variant="outline"
-                          className="w-full"
-                          onClick={handleMobileLogout}
-                        >
-                          <LogOut className="mr-2 h-4 w-4" />
-                          Logout
-                        </Button>
+                        <>
+                          <Link
+                            href="/admin"
+                            className="flex items-center w-full text-left py-2 px-4 border border-primary text-primary rounded-md hover:bg-primary hover:text-white transition-colors duration-200"
+                            onClick={() => setIsOpen(false)}
+                          >
+                            <Settings className="mr-2 h-4 w-4" />
+                            Admin Panel
+                          </Link>
+                          <Button
+                            variant="outline"
+                            className="w-full text-red-600 border-red-200 hover:bg-red-50"
+                            onClick={handleMobileLogout}
+                          >
+                            <LogOut className="mr-2 h-4 w-4" />
+                            Logout
+                          </Button>
+                        </>
                       ) : (
                         <Link
                           href="/auth/login"
@@ -279,7 +347,10 @@ export function Navbar() {
         </div>
       </div>
 
-      <LogoutDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog} />
+      <LogoutDialog
+        open={showLogoutDialog}
+        onOpenChange={setShowLogoutDialog}
+      />
     </nav>
-  )
+  );
 }
