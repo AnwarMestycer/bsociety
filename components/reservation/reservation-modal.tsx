@@ -32,7 +32,8 @@ interface ReservationModalProps {
   room: Room | null;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: any) => void;  
+  onSubmit: (data: any) => void;
+  language?: "en" | "ar" | string
 }
 
 export function ReservationModal({
