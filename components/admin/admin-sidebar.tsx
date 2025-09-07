@@ -24,7 +24,7 @@ export function AdminSidebar() {
   }
 
   return (
-    <div className="w-64 bg-white shadow-lg">
+    <div className="w-64 bg-white shadow-lg border-r">
       <div className="p-6">
         <h2 className="text-xl font-bold text-primary">B'society Admin</h2>
       </div>
@@ -33,7 +33,7 @@ export function AdminSidebar() {
           <Link
             key={item.name}
             href={item.href}
-            className="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-primary"
+            className="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-primary transition-colors duration-200"
           >
             <item.icon className="mr-3 h-5 w-5" />
             {item.name}

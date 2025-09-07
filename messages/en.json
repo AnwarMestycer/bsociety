@@ -6,6 +6,7 @@
     "about": "About Us",
     "contact": "Contact",
     "login": "Login",
+    "logout": "Logout",
     "cart": "Cart"
   },
   "common": {
@@ -51,8 +52,8 @@
       }
     },
     "gallery": {
-      "title": "Our Spaces",
-      "description": "Experience comfort and style in every corner"
+      "title": "ON THE MOVE ",
+      "description": "BUILD BEGIN BELONG BEYOND BORDERS BOND BLEND BIG DREAMS"
     }
   },
   "menu": {
@@ -109,14 +110,14 @@
   },
   "about": {
     "hero": {
-      "title": "About B'society",
-      "subtitle": "Where Coffee Meets Community"
+      "title": "About B'Society",
+      "subtitle": "Build. Begin. Belong. Beyond borders. Bond. Blend. Big dreams."
     },
     "story": {
       "title": "Our Story",
-      "paragraph1": "Founded in 2019, B'society began as a simple dream: to create a space where exceptional coffee meets genuine community. What started as a small coffee shop has grown into a beloved gathering place for coffee enthusiasts, remote workers, and friends seeking meaningful connections.",
+      "paragraph1": "Founded in 2019, B'Society began as a simple dream: to create a space where exceptional coffee meets genuine community. What started as a small coffee shop has grown into a beloved gathering place for coffee enthusiasts, remote workers, and friends seeking meaningful connections.",
       "paragraph2": "Our journey has been guided by a commitment to quality, sustainability, and creating memorable experiences. Every cup we serve, every space we design, and every interaction we have is infused with our passion for excellence and our love for the coffee community.",
-      "paragraph3": "Today, B'society stands as more than just a coffee shop—it's a cultural hub where ideas flourish, relationships deepen, and the simple pleasure of a perfect cup of coffee brings people together."
+      "paragraph3": "Today, B'Society stands as more than just a coffee shop—it's a cultural hub where we build a society, ideas flourish, relationships deepen, and the simple pleasure of a perfect cup of coffee brings people together."
     },
     "values": {
       "title": "Our Values",
@@ -148,7 +149,7 @@
     },
     "team": {
       "title": "Our Team",
-      "subtitle": "The passionate people behind B'society",
+      "subtitle": "The passionate people behind B'Society",
       "baristas": {
         "title": "Expert Baristas",
         "description": "Our skilled baristas are trained in the art of coffee making, ensuring every cup is perfect."
@@ -193,11 +194,11 @@
       "subtitle": "Multiple ways to reach us",
       "address": {
         "title": "Visit Us",
-        "content": "123 Coffee Street, Downtown Cairo, Egypt"
+        "content": "Tanta - Geish street in front of 306"
       },
       "phone": {
         "title": "Call Us",
-        "content": "+20 123 456 7890"
+        "content": "+20403576545"
       },
       "email": {
         "title": "Email Us",
@@ -210,7 +211,7 @@
     },
     "map": {
       "title": "Find Us",
-      "subtitle": "Located in the heart of downtown Cairo",
+      "subtitle": "Tanta - Geish street in front of 306",
       "placeholder": "Interactive map will be displayed here"
     },
     "faq": {
@@ -243,9 +244,41 @@
     "openingHours": "Opening Hours",
     "weekdays": "Monday - Friday: 7:00 AM - 11:00 PM",
     "weekends": "Saturday - Sunday: 8:00 AM - 12:00 AM",
-    "address": "123 Coffee Street, Cairo, Egypt",
-    "phone": "+20 123 456 7890",
+    "address": "Tanta - Geish street in front of 306",
+    "phone": " +20403576545",
     "email": "info@bsociety.com",
-    "rights": "© 2024 B'society. All rights reserved."
+    "rights": "© 2024 B'Society. All rights reserved."
+  },
+  "admin": {
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "reservations": "Reservations", 
+    "products": "Products",
+    "rooms": "Rooms",
+    "logout": "Logout",
+    "totalOrders": "Total Orders",
+    "totalReservations": "Reservations",
+    "totalProducts": "Products",
+    "totalRooms": "Rooms",
+    "recentOrders": "Recent Orders",
+    "recentReservations": "Recent Reservations",
+    "noOrders": "No Orders Found",
+    "noReservations": "No Reservations Found",
+    "noProducts": "No Products Found",
+    "noRooms": "No Rooms Found",
+    "addProduct": "Add Product",
+    "addRoom": "Add Room",
+    "edit": "Edit",
+    "delete": "Delete",
+    "status": "Status",
+    "price": "Price",
+    "capacity": "Capacity",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "processing": "Processing"
   }
 }

@@ -6,6 +6,7 @@
     "about": "من نحن",
     "contact": "اتصل بنا",
     "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
     "cart": "السلة"
   },
   "common": {
@@ -247,5 +248,38 @@
     "phone": "+20 123 456 7890",
     "email": "info@bsociety.com",
     "rights": "© 2024 بي سوسايتي. جميع الحقوق محفوظة."
+  },
+
+  "admin": {
+    "dashboard": "لوحة التحكم",
+    "orders": "الطلبات",
+    "reservations": "الحجوزات",
+    "products": "المنتجات", 
+    "rooms": "الغرف",
+    "logout": "تسجيل الخروج",
+    "totalOrders": "إجمالي الطلبات",
+    "totalReservations": "الحجوزات",
+    "totalProducts": "المنتجات",
+    "totalRooms": "الغرف",
+    "recentOrders": "الطلبات الأخيرة",
+    "recentReservations": "الحجوزات الأخيرة",
+    "noOrders": "لا توجد طلبات",
+    "noReservations": "لا توجد حجوزات",
+    "noProducts": "لا توجد منتجات",
+    "noRooms": "لا توجد غرف",
+    "addProduct": "إضافة منتج",
+    "addRoom": "إضافة غرفة",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "status": "الحالة",
+    "price": "السعر",
+    "capacity": "السعة",
+    "available": "متاح",
+    "unavailable": "غير متاح",
+    "pending": "في الانتظار",
+    "confirmed": "مؤكد",
+    "completed": "مكتمل",
+    "cancelled": "ملغي",
+    "processing": "قيد المعالجة"
   }
 }
