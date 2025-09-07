@@ -14,7 +14,7 @@ import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from "lucide-react"
 export default function ContactPage() {
   const t = useTranslations("contact")
   const { toast } = useToast()
-  const language = useLocale() // This will be dynamic with i18n later
+  const language = useLocale()
 
   const [formData, setFormData] = useState({
     name: "",
@@ -37,10 +37,8 @@ export default function ContactPage() {
     console.log("Contact form submitted:", formData)
 
     toast({
-      title: language === "ar" ? "تم إرسال الرسالة" : "Message Sent",
-      description: language === "ar" 
-        ? "شكراً لك! سنتواصل معك قريباً" 
-        : "Thank you! We'll get back to you soon.",
+      title: t("success.title"),
+      description: t("success.description"),
     })
 
     // Reset form
@@ -53,52 +51,19 @@ export default function ContactPage() {
     })
   }
 
-  const contactInfo = [
-    {
-      icon: MapPin,
-      title: t("info.address.title"),
-      content: t("info.address.content"),
-    },
-    {
-      icon: Phone,
-      title: t("info.phone.title"),
-      content: t("info.phone.content"),
-    },
-    {
-      icon: Mail,
-      title: t("info.email.title"),
-      content: t("info.email.content"),
-    },
-    {
-      icon: Clock,
-      title: t("info.hours.title"),
-      content: t("info.hours.content"),
-    },
-  ]
-
   return (
-    <div className="bg-background">
+    <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="relative h-[50vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/assets/rooms/room5.jpeg"
-            alt="Contact Us"
-            fill
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-black/50" />
+      <div className="bg-gradient-to-r from-primary to-primary/80 text-white py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">{t("hero.title")}</h1>
+            <p className="text-xl opacity-90">{t("hero.subtitle")}</p>
+          </div>
         </div>
+      </div>
 
-        <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6 text-balance">{t("hero.title")}</h1>
-          <p className="text-xl md:text-2xl mb-8 text-balance leading-relaxed">{t("hero.subtitle")}</p>
-        </div>
-      </section>
-
-      {/* Contact Form & Info Section */}
-      <section className="py-16 px-4">
+      <div className="container mx-auto px-4 py-16">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12">
             {/* Contact Form */}
@@ -106,25 +71,25 @@ export default function ContactPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <MessageCircle className="w-5 h-5" />
+                    <MessageCircle className="h-5 w-5" />
                     {t("form.title")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
                         <Label htmlFor="name">{t("form.name")}</Label>
                         <Input
                           id="name"
                           name="name"
                           value={formData.name}
                           onChange={handleInputChange}
-                          required
                           placeholder={t("form.namePlaceholder")}
+                          required
                         />
                       </div>
-                      <div className="space-y-2">
+                      <div>
                         <Label htmlFor="email">{t("form.email")}</Label>
                         <Input
                           id="email"
@@ -132,13 +97,13 @@ export default function ContactPage() {
                           type="email"
                           value={formData.email}
                           onChange={handleInputChange}
-                          required
                           placeholder={t("form.emailPlaceholder")}
+                          required
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div>
                       <Label htmlFor="phone">{t("form.phone")}</Label>
                       <Input
                         id="phone"
@@ -147,36 +112,37 @@ export default function ContactPage() {
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder={t("form.phonePlaceholder")}
+                        required
                       />
                     </div>
 
-                    <div className="space-y-2">
+                    <div>
                       <Label htmlFor="subject">{t("form.subject")}</Label>
                       <Input
                         id="subject"
                         name="subject"
                         value={formData.subject}
                         onChange={handleInputChange}
-                        required
                         placeholder={t("form.subjectPlaceholder")}
+                        required
                       />
                     </div>
 
-                    <div className="space-y-2">
+                    <div>
                       <Label htmlFor="message">{t("form.message")}</Label>
                       <Textarea
                         id="message"
                         name="message"
                         value={formData.message}
                         onChange={handleInputChange}
-                        required
                         placeholder={t("form.messagePlaceholder")}
                         rows={5}
+                        required
                       />
                     </div>
 
-                    <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
-                      <Send className="w-4 h-4 mr-2" />
+                    <Button type="submit" className="w-full" size="lg">
+                      <Send className="h-4 w-4 mr-2" />
                       {t("form.submit")}
                     </Button>
                   </form>
@@ -185,92 +151,137 @@ export default function ContactPage() {
             </div>
 
             {/* Contact Information */}
-            <div className="space-y-6">
+            <div className="space-y-8">
               <div>
-                <h2 className="text-3xl font-bold mb-4 text-balance">{t("info.title")}</h2>
-                <p className="text-lg text-muted-foreground leading-relaxed">{t("info.subtitle")}</p>
+                <h2 className="text-2xl font-bold mb-4">{t("info.title")}</h2>
+                <p className="text-gray-600 mb-6">{t("info.subtitle")}</p>
               </div>
 
-              <div className="space-y-4">
-                {contactInfo.map((info, index) => (
-                  <Card key={index}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <info.icon className="w-6 h-6 text-primary" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-lg mb-1">{info.title}</h3>
-                          <p className="text-muted-foreground">{info.content}</p>
-                        </div>
+              <div className="space-y-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 bg-primary/10 rounded-lg">
+                        <MapPin className="h-6 w-6 text-primary" />
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      <div>
+                        <h3 className="font-semibold text-lg mb-2">{t("info.address.title")}</h3>
+                        <p className="text-gray-600">{t("info.address.content")}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 bg-primary/10 rounded-lg">
+                        <Phone className="h-6 w-6 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-lg mb-2">{t("info.phone.title")}</h3>
+                        <p className="text-gray-600">{t("info.phone.content")}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 bg-primary/10 rounded-lg">
+                        <Mail className="h-6 w-6 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-lg mb-2">{t("info.email.title")}</h3>
+                        <p className="text-gray-600">{t("info.email.content")}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 bg-primary/10 rounded-lg">
+                        <Clock className="h-6 w-6 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-lg mb-2">{t("info.hours.title")}</h3>
+                        <p className="text-gray-600 whitespace-pre-line">{t("info.hours.content")}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Map Section */}
-      <section className="py-16 px-4 bg-muted/30">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold mb-4 text-balance">{t("map.title")}</h2>
-            <p className="text-lg text-muted-foreground">{t("map.subtitle")}</p>
-          </div>
-          
-          <Card>
-            <CardContent className="p-0">
-              <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                <div className="text-center">
-                  <MapPin className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">{t("map.placeholder")}</p>
+          {/* Map Section */}
+          <div className="mt-16">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  {t("map.title")}
+                </CardTitle>
+                <p className="text-gray-600">{t("map.subtitle")}</p>
+              </CardHeader>
+              <CardContent>
+                <div className="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                  <p className="text-gray-500">{t("map.placeholder")}</p>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-16 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4 text-balance">{t("faq.title")}</h2>
-            <p className="text-lg text-muted-foreground">{t("faq.subtitle")}</p>
+              </CardContent>
+            </Card>
           </div>
 
-          <div className="space-y-4">
-            {[
-              {
-                question: t("faq.questions.1.question"),
-                answer: t("faq.questions.1.answer"),
-              },
-              {
-                question: t("faq.questions.2.question"),
-                answer: t("faq.questions.2.answer"),
-              },
-              {
-                question: t("faq.questions.3.question"),
-                answer: t("faq.questions.3.answer"),
-              },
-              {
-                question: t("faq.questions.4.question"),
-                answer: t("faq.questions.4.answer"),
-              },
-            ].map((faq, index) => (
-              <Card key={index}>
-                <CardContent className="p-6">
-                  <h3 className="font-semibold text-lg mb-2">{faq.question}</h3>
-                  <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
+          {/* FAQ Section */}
+          <div className="mt-16">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">{t("faq.title")}</h2>
+              <p className="text-gray-600">{t("faq.subtitle")}</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">{t("faq.questions.1.question")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600">{t("faq.questions.1.answer")}</p>
                 </CardContent>
               </Card>
-            ))}
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">{t("faq.questions.2.question")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600">{t("faq.questions.2.answer")}</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">{t("faq.questions.3.question")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600">{t("faq.questions.3.answer")}</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">{t("faq.questions.4.question")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600">{t("faq.questions.4.answer")}</p>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   )
 }

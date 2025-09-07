@@ -282,3 +282,11 @@
     "processing": "Processing"
   }
 }
+  },
+  "contact": {
+    "success": {
+      "title": "Message Sent",
+      "description": "Thank you! We'll get back to you soon."
+    }
+  }
+}
