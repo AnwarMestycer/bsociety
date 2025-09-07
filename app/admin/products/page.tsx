@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Edit, Trash2, Coffee, Cake, Glass } from "lucide-react"
+import { Plus, Edit, Trash2, Coffee, Cake, Glasses } from "lucide-react"
 import Image from "next/image"
 
 export default async function ProductsPage() {
@@ -21,7 +21,7 @@ export default async function ProductsPage() {
   const getCategoryIcon = (category: string) => {
     switch (category?.toLowerCase()) {
       case "drinks":
-        return <Glass className="h-4 w-4" />
+        return <Glasses className="h-4 w-4" />
       case "cakes":
         return <Cake className="h-4 w-4" />
       case "sandwiches":
