@@ -24,42 +24,15 @@ import {
 } from "@/components/ui/dialog";
 import { Calendar, Wifi, Coffee, Monitor, AlertCircle } from "lucide-react";
 import { useLocale } from "next-intl";
+import { Room } from "@/lib/services/supabase-service";
 
-interface Room {
-  id: string;
-  name_en: string;
-  name_ar: string;
-  capacity: number;
-  duration: string;
-  price: number;
-  image: string;
-  description_en: string;
-  description_ar: string;
-  amenities: string[];
-  is_available: boolean;
-  location: string;
-  locationAr: string;
-  size: string;
-  sizeAr: string;
-  features: string[];
-  featuresAr: string[];
-  bookingRules: {
-    minAdvanceHours: number;
-    maxAdvanceDays: number;
-    cancellationHours: number;
-  };
-  operatingHours: {
-    start: string;
-    end: string;
-    days: string[];
-  };
-}
+
 
 interface ReservationModalProps {
   room: Room | null;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: any) => void;
+  onSubmit: (data: any) => void;  
 }
 
 export function ReservationModal({
