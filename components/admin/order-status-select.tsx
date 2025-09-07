@@ -1,38 +1,54 @@
-"use client"
+"use client";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 interface OrderStatusSelectProps {
-  orderId: string
-  currentStatus: string
+  orderId: string;
+  currentStatus: string;
 }
 
-export function OrderStatusSelect({ orderId, currentStatus }: OrderStatusSelectProps) {
-  const [isUpdating, setIsUpdating] = useState(false)
-  const router = useRouter()
-  const supabase = createClient()
+export function OrderStatusSelect({
+  orderId,
+  currentStatus,
+}: OrderStatusSelectProps) {
+  const [isUpdating, setIsUpdating] = useState(false);
+  const router = useRouter();
+  const supabase = createClient();
 
   const handleStatusChange = async (newStatus: string) => {
     if (newStatus === currentStatus) return;
-    setIsUpdating(true)
+    setIsUpdating(true);
     try {
-      const { error } = await supabase.from("orders").update({ status: newStatus }).eq("id", orderId)
+      const { error } = await supabase
+        .from("orders")
+        .update({ status: newStatus })
+        .eq("id", orderId);
 
-      if (error) throw error
+      if (error) throw error;
 
-      router.refresh()
+      router.refresh();
     } catch (error) {
-      console.error("Error updating order status:", error)
+      console.error("Error updating order status:", error);
     } finally {
-      setIsUpdating(false)
+      setIsUpdating(false);
     }
-  }
+  };
 
   return (
-    <Select value={currentStatus} onValueChange={handleStatusChange} disabled={isUpdating}>
+    <Select
+      value={currentStatus}
+      onValueChange={handleStatusChange}
+      disabled={isUpdating}
+    >
       <SelectTrigger className="w-40">
         <SelectValue />
       </SelectTrigger>
@@ -44,5 +60,5 @@ export function OrderStatusSelect({ orderId, currentStatus }: OrderStatusSelectP
         <SelectItem value="cancelled">Cancelled</SelectItem>
       </SelectContent>
     </Select>
-  )
+  );
 }

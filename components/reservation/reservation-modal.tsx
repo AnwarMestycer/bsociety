@@ -1,13 +1,19 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -15,50 +21,55 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Calendar, Wifi, Coffee, Monitor, AlertCircle } from "lucide-react"
-import { useLocale } from "next-intl"
+} from "@/components/ui/dialog";
+import { Calendar, Wifi, Coffee, Monitor, AlertCircle } from "lucide-react";
+import { useLocale } from "next-intl";
 
 interface Room {
-  id: string
-  name_en: string
-  name_ar: string
-  capacity: number
-  duration: string
-  price: number
-  image: string
-  description_en: string
-  description_ar: string
-  amenities: string[]
-  is_available: boolean
-  location: string
-  locationAr: string
-  size: string
-  sizeAr: string
-  features: string[]
-  featuresAr: string[]
+  id: string;
+  name_en: string;
+  name_ar: string;
+  capacity: number;
+  duration: string;
+  price: number;
+  image: string;
+  description_en: string;
+  description_ar: string;
+  amenities: string[];
+  is_available: boolean;
+  location: string;
+  locationAr: string;
+  size: string;
+  sizeAr: string;
+  features: string[];
+  featuresAr: string[];
   bookingRules: {
-    minAdvanceHours: number
-    maxAdvanceDays: number
-    cancellationHours: number
-  }
+    minAdvanceHours: number;
+    maxAdvanceDays: number;
+    cancellationHours: number;
+  };
   operatingHours: {
-    start: string
-    end: string
-    days: string[]
-  }
+    start: string;
+    end: string;
+    days: string[];
+  };
 }
 
 interface ReservationModalProps {
-  room: Room | null
-  isOpen: boolean
-  onClose: () => void
-  onSubmit: (data: any) => void
+  room: Room | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (data: any) => void;
 }
 
-export function ReservationModal({ room, isOpen, onClose, onSubmit }: ReservationModalProps) {
-  const language = useLocale()
-  
+export function ReservationModal({
+  room,
+  isOpen,
+  onClose,
+  onSubmit,
+}: ReservationModalProps) {
+  const language = useLocale();
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -69,68 +80,83 @@ export function ReservationModal({ room, isOpen, onClose, onSubmit }: Reservatio
     notes: "",
     specialRequests: "",
     attendees: 1,
-  })
+  });
 
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
     // Clear error when user starts typing
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: "" }))
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
-  }
+  };
 
   const validateForm = () => {
-    const newErrors: Record<string, string> = {}
+    const newErrors: Record<string, string> = {};
 
-    if (!formData.firstName.trim()) newErrors.firstName = "First name is required"
-    if (!formData.lastName.trim()) newErrors.lastName = "Last name is required"
-    if (!formData.phone.trim()) newErrors.phone = "Phone number is required"
-    if (!formData.email.trim()) newErrors.email = "Email is required"
-    if (!formData.date) newErrors.date = "Date is required"
-    if (!formData.timePeriod) newErrors.timePeriod = "Time period is required"
-    if (formData.attendees < 1) newErrors.attendees = "At least 1 attendee required"
-    if (formData.attendees > (room?.capacity || 1)) newErrors.attendees = `Maximum ${room?.capacity} attendees allowed`
+    if (!formData.firstName.trim())
+      newErrors.firstName = "First name is required";
+    if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
+    if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
+    if (!formData.email.trim()) newErrors.email = "Email is required";
+    if (!formData.date) newErrors.date = "Date is required";
+    if (!formData.timePeriod) newErrors.timePeriod = "Time period is required";
+    if (formData.attendees < 1)
+      newErrors.attendees = "At least 1 attendee required";
+    if (formData.attendees > (room?.capacity || 1))
+      newErrors.attendees = `Maximum ${room?.capacity} attendees allowed`;
 
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!validateForm() || !room) return
-console.log(formData)
+    e.preventDefault();
+
+    if (!validateForm() || !room) return;
     onSubmit({
       ...formData,
       roomId: room.id,
       totalPrice: room.price,
-    })
-  }
+    });
+  };
 
   const getMinDate = () => {
-    const today = new Date()
-    const minDate = new Date(today.getTime() + (room?.bookingRules?.minAdvanceHours || 2) * 60 * 60 * 1000)
-    return minDate.toISOString().split('T')[0]
-  }
+    const today = new Date();
+    const minDate = new Date(
+      today.getTime() +
+        (room?.bookingRules?.minAdvanceHours || 2) * 60 * 60 * 1000
+    );
+    return minDate.toISOString().split("T")[0];
+  };
 
   const getMaxDate = () => {
-    const today = new Date()
-    const maxDate = new Date(today.getTime() + (room?.bookingRules?.maxAdvanceDays || 30) * 24 * 60 * 60 * 1000)
-    return maxDate.toISOString().split('T')[0]
-  }
+    const today = new Date();
+    const maxDate = new Date(
+      today.getTime() +
+        (room?.bookingRules?.maxAdvanceDays || 30) * 24 * 60 * 60 * 1000
+    );
+    return maxDate.toISOString().split("T")[0];
+  };
 
   const getAmenityIcon = (amenity: string) => {
-    const amenityLower = amenity.toLowerCase()
-    if (amenityLower.includes("wifi")) return <Wifi className="h-4 w-4" />
-    if (amenityLower.includes("coffee")) return <Coffee className="h-4 w-4" />
-    if (amenityLower.includes("screen") || amenityLower.includes("tv") || amenityLower.includes("projector")) return <Monitor className="h-4 w-4" />
-    return <div className="h-4 w-4 rounded-full bg-gray-400" />
-  }
+    const amenityLower = amenity.toLowerCase();
+    if (amenityLower.includes("wifi")) return <Wifi className="h-4 w-4" />;
+    if (amenityLower.includes("coffee")) return <Coffee className="h-4 w-4" />;
+    if (
+      amenityLower.includes("screen") ||
+      amenityLower.includes("tv") ||
+      amenityLower.includes("projector")
+    )
+      return <Monitor className="h-4 w-4" />;
+    return <div className="h-4 w-4 rounded-full bg-gray-400" />;
+  };
 
-  if (!room) return null
+  if (!room) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -160,7 +186,11 @@ console.log(formData)
                     required
                     className={errors.firstName ? "border-red-500" : ""}
                   />
-                  {errors.firstName && <p className="text-sm text-red-500 mt-1">{errors.firstName}</p>}
+                  {errors.firstName && (
+                    <p className="text-sm text-red-500 mt-1">
+                      {errors.firstName}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="lastName">Last Name *</Label>
@@ -172,7 +202,11 @@ console.log(formData)
                     required
                     className={errors.lastName ? "border-red-500" : ""}
                   />
-                  {errors.lastName && <p className="text-sm text-red-500 mt-1">{errors.lastName}</p>}
+                  {errors.lastName && (
+                    <p className="text-sm text-red-500 mt-1">
+                      {errors.lastName}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -187,7 +221,9 @@ console.log(formData)
                   required
                   className={errors.phone ? "border-red-500" : ""}
                 />
-                {errors.phone && <p className="text-sm text-red-500 mt-1">{errors.phone}</p>}
+                {errors.phone && (
+                  <p className="text-sm text-red-500 mt-1">{errors.phone}</p>
+                )}
               </div>
 
               <div>
@@ -201,7 +237,9 @@ console.log(formData)
                   required
                   className={errors.email ? "border-red-500" : ""}
                 />
-                {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
+                {errors.email && (
+                  <p className="text-sm text-red-500 mt-1">{errors.email}</p>
+                )}
               </div>
 
               <div>
@@ -217,7 +255,9 @@ console.log(formData)
                   required
                   className={errors.date ? "border-red-500" : ""}
                 />
-                {errors.date && <p className="text-sm text-red-500 mt-1">{errors.date}</p>}
+                {errors.date && (
+                  <p className="text-sm text-red-500 mt-1">{errors.date}</p>
+                )}
                 <p className="text-xs text-gray-500 mt-1">
                   Book at least 4 hours in advance
                 </p>
@@ -227,7 +267,9 @@ console.log(formData)
                 <Label>Time Period *</Label>
                 <RadioGroup
                   value={formData.timePeriod}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, timePeriod: value }))}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({ ...prev, timePeriod: value }))
+                  }
                 >
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="first_half" id="first_half" />
@@ -235,34 +277,51 @@ console.log(formData)
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="second_half" id="second_half" />
-                    <Label htmlFor="second_half">Second Half (2 PM - 9 PM)</Label>
+                    <Label htmlFor="second_half">
+                      Second Half (2 PM - 9 PM)
+                    </Label>
                   </div>
-                   <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2">
                     <RadioGroupItem value="full_day" id="full_day" />
                     <Label htmlFor="full_day">Full day (9 AM - 9 PM)</Label>
                   </div>
                 </RadioGroup>
-                {errors.timePeriod && <p className="text-sm text-red-500 mt-1">{errors.timePeriod}</p>}
+                {errors.timePeriod && (
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.timePeriod}
+                  </p>
+                )}
               </div>
 
               <div>
                 <Label htmlFor="attendees">Number of Attendees *</Label>
                 <Select
                   value={formData.attendees.toString()}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, attendees: parseInt(value) }))}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      attendees: parseInt(value),
+                    }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select number of attendees" />
                   </SelectTrigger>
                   <SelectContent>
-                    {Array.from({ length: room.capacity }, (_, i) => i + 1).map((num) => (
-                      <SelectItem key={num} value={num.toString()}>
-                        {num} {num === 1 ? "person" : "people"}
-                      </SelectItem>
-                    ))}
+                    {Array.from({ length: room.capacity }, (_, i) => i + 1).map(
+                      (num) => (
+                        <SelectItem key={num} value={num.toString()}>
+                          {num} {num === 1 ? "person" : "people"}
+                        </SelectItem>
+                      )
+                    )}
                   </SelectContent>
                 </Select>
-                {errors.attendees && <p className="text-sm text-red-500 mt-1">{errors.attendees}</p>}
+                {errors.attendees && (
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.attendees}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -278,7 +337,9 @@ console.log(formData)
               </div>
 
               <div>
-                <Label htmlFor="specialRequests">Special Requests (Optional)</Label>
+                <Label htmlFor="specialRequests">
+                  Special Requests (Optional)
+                </Label>
                 <Textarea
                   id="specialRequests"
                   name="specialRequests"
@@ -299,15 +360,21 @@ console.log(formData)
                 <CardContent className="space-y-4">
                   <div className="flex justify-between">
                     <span>Room:</span>
-                    <span className="font-medium">{language === "ar" ? room.name_ar : room.name_en}</span>
+                    <span className="font-medium">
+                      {language === "ar" ? room.name_ar : room.name_en}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Location:</span>
-                    <span className="font-medium">{language === "ar" ? room.locationAr : room.location}</span>
+                    <span className="font-medium">
+                      {language === "ar" ? room.locationAr : room.location}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Size:</span>
-                    <span className="font-medium">{language === "ar" ? room.sizeAr : room.size}</span>
+                    <span className="font-medium">
+                      {language === "ar" ? room.sizeAr : room.size}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Capacity:</span>
@@ -315,11 +382,15 @@ console.log(formData)
                   </div>
                   <div className="flex justify-between">
                     <span>Duration:</span>
-                    <span className="font-medium">{room.duration?.replace("_", " ")}</span>
+                    <span className="font-medium">
+                      {room.duration?.replace("_", " ")}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Operating Hours:</span>
-                    <span className="font-medium">{room.operatingHours?.start} - {room.operatingHours?.end}</span>
+                    <span className="font-medium">
+                      {room.operatingHours?.start} - {room.operatingHours?.end}
+                    </span>
                   </div>
                   <div className="flex justify-between font-bold text-lg">
                     <span>Total Price:</span>
@@ -335,7 +406,10 @@ console.log(formData)
                 <CardContent>
                   <div className="grid grid-cols-2 gap-2">
                     {room?.amenities?.map((amenity, index) => (
-                      <div key={index} className="flex items-center gap-2 text-sm">
+                      <div
+                        key={index}
+                        className="flex items-center gap-2 text-sm"
+                      >
                         {getAmenityIcon(amenity)}
                         <span>{amenity}</span>
                       </div>
@@ -362,7 +436,9 @@ console.log(formData)
                   </div>
                   <div className="flex justify-between">
                     <span>Free Cancellation:</span>
-                    <span>Up to {room?.bookingRules?.cancellationHours} hours before</span>
+                    <span>
+                      Up to {room?.bookingRules?.cancellationHours} hours before
+                    </span>
                   </div>
                 </CardContent>
               </Card>
@@ -373,12 +449,10 @@ console.log(formData)
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit">
-              Confirm Reservation
-            </Button>
+            <Button type="submit">Confirm Reservation</Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

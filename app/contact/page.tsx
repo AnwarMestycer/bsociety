@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Image from "next/image"
-import { useLocale, useTranslations } from "next-intl"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/hooks/use-toast"
-import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from "lucide-react"
+import { useState } from "react";
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from "lucide-react";
 
 export default function ContactPage() {
-  const t = useTranslations("contact")
-  const { toast } = useToast()
-  const language = useLocale()
+  const t = useTranslations("contact");
+  const { toast } = useToast();
+  const language = useLocale();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -22,24 +22,25 @@ export default function ContactPage() {
     phone: "",
     subject: "",
     message: "",
-  })
+  });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-  }
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    
+    e.preventDefault();
+
     // For now, just show a success message
     // In Phase 2, this will be sent to Supabase
-    console.log("Contact form submitted:", formData)
 
     toast({
       title: t("success.title"),
       description: t("success.description"),
-    })
+    });
 
     // Reset form
     setFormData({
@@ -48,8 +49,8 @@ export default function ContactPage() {
       phone: "",
       subject: "",
       message: "",
-    })
-  }
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -57,7 +58,9 @@ export default function ContactPage() {
       <div className="bg-gradient-to-r from-primary to-primary/80 text-white py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">{t("hero.title")}</h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">
+              {t("hero.title")}
+            </h1>
             <p className="text-xl opacity-90">{t("hero.subtitle")}</p>
           </div>
         </div>
@@ -165,8 +168,12 @@ export default function ContactPage() {
                         <MapPin className="h-6 w-6 text-primary" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-lg mb-2">{t("info.address.title")}</h3>
-                        <p className="text-gray-600">{t("info.address.content")}</p>
+                        <h3 className="font-semibold text-lg mb-2">
+                          {t("info.address.title")}
+                        </h3>
+                        <p className="text-gray-600">
+                          {t("info.address.content")}
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -179,8 +186,12 @@ export default function ContactPage() {
                         <Phone className="h-6 w-6 text-primary" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-lg mb-2">{t("info.phone.title")}</h3>
-                        <p className="text-gray-600">{t("info.phone.content")}</p>
+                        <h3 className="font-semibold text-lg mb-2">
+                          {t("info.phone.title")}
+                        </h3>
+                        <p className="text-gray-600">
+                          {t("info.phone.content")}
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -193,8 +204,12 @@ export default function ContactPage() {
                         <Mail className="h-6 w-6 text-primary" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-lg mb-2">{t("info.email.title")}</h3>
-                        <p className="text-gray-600">{t("info.email.content")}</p>
+                        <h3 className="font-semibold text-lg mb-2">
+                          {t("info.email.title")}
+                        </h3>
+                        <p className="text-gray-600">
+                          {t("info.email.content")}
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -207,8 +222,12 @@ export default function ContactPage() {
                         <Clock className="h-6 w-6 text-primary" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-lg mb-2">{t("info.hours.title")}</h3>
-                        <p className="text-gray-600 whitespace-pre-line">{t("info.hours.content")}</p>
+                        <h3 className="font-semibold text-lg mb-2">
+                          {t("info.hours.title")}
+                        </h3>
+                        <p className="text-gray-600 whitespace-pre-line">
+                          {t("info.hours.content")}
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -245,7 +264,9 @@ export default function ContactPage() {
             <div className="grid md:grid-cols-2 gap-8">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">{t("faq.questions.1.question")}</CardTitle>
+                  <CardTitle className="text-lg">
+                    {t("faq.questions.1.question")}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600">{t("faq.questions.1.answer")}</p>
@@ -254,7 +275,9 @@ export default function ContactPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">{t("faq.questions.2.question")}</CardTitle>
+                  <CardTitle className="text-lg">
+                    {t("faq.questions.2.question")}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600">{t("faq.questions.2.answer")}</p>
@@ -263,7 +286,9 @@ export default function ContactPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">{t("faq.questions.3.question")}</CardTitle>
+                  <CardTitle className="text-lg">
+                    {t("faq.questions.3.question")}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600">{t("faq.questions.3.answer")}</p>
@@ -272,7 +297,9 @@ export default function ContactPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">{t("faq.questions.4.question")}</CardTitle>
+                  <CardTitle className="text-lg">
+                    {t("faq.questions.4.question")}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600">{t("faq.questions.4.answer")}</p>
@@ -283,5 +310,5 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

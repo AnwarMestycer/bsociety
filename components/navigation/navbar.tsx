@@ -89,8 +89,6 @@ export function Navbar() {
     setIsOpen(false);
   };
 
-
-
   return (
     <nav className="bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -191,9 +189,9 @@ export function Navbar() {
                 {user ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <div className="cursor-pointer text-black font-medium text-center rounded-full p-2">
-                          Admin
-                        </div>
+                      <div className="cursor-pointer text-black font-medium text-center rounded-full p-2">
+                        Admin
+                      </div>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       className="w-56"
@@ -242,9 +240,9 @@ export function Navbar() {
                   {/* User info in mobile menu */}
                   {user && (
                     <div className="flex items-center space-x-3 pb-4 border-b">
-                     <div className="text-blue-500 font-extrabold text-center border-2 border-blue-500 rounded-full p-2">
-                          Admin
-                        </div>
+                      <div className="text-blue-500 font-extrabold text-center border-2 border-blue-500 rounded-full p-2">
+                        Admin
+                      </div>
                       <div className="flex flex-col">
                         <p className="text-sm font-medium">
                           {user.user_metadata?.full_name || user.email}

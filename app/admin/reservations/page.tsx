@@ -82,13 +82,17 @@ export default function ReservationsPage() {
         return "bg-gray-100 text-gray-800";
     }
   };
-  const handleUdateReservationStatus = async (newStatus: string, reservationId: string) => {
-    setReservations(prev => 
-      prev.map(reservation => 
-        reservation.id === reservationId ? {...reservation, status: newStatus} : reservation
+  const handleUdateReservationStatus = async (
+    newStatus: string,
+    reservationId: string
+  ) => {
+    setReservations((prev) =>
+      prev.map((reservation) =>
+        reservation.id === reservationId
+          ? { ...reservation, status: newStatus }
+          : reservation
       )
-    )
-
+    );
   };
 
   return (

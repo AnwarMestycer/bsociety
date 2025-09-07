@@ -14,13 +14,13 @@ import { useState } from "react";
 interface ReservationStatusSelectProps {
   reservationId: string;
   currentStatus: string;
-onStatusUpdated: (newStatus: string) => void;
+  onStatusUpdated: (newStatus: string) => void;
 }
 
 export function ReservationStatusSelect({
   reservationId,
   currentStatus,
-  onStatusUpdated
+  onStatusUpdated,
 }: ReservationStatusSelectProps) {
   const [isUpdating, setIsUpdating] = useState(false);
   const router = useRouter();
@@ -30,17 +30,15 @@ export function ReservationStatusSelect({
     if (newStatus === currentStatus) return;
     setIsUpdating(true);
     try {
-      console.log(
-        `Updating reservation ${reservationId} from ${currentStatus} to ${newStatus}`
-      );
-
-            const { error } = await supabase.from("reservations").update({ status: newStatus }).eq("id", reservationId)
-
+      const { error } = await supabase
+        .from("reservations")
+        .update({ status: newStatus })
+        .eq("id", reservationId);
 
       if (error) {
         throw error;
       }
-      onStatusUpdated?.(newStatus, reservationId)
+      onStatusUpdated?.(newStatus, reservationId);
     } catch (error) {
       console.error("Error updating reservation status:", error);
     } finally {

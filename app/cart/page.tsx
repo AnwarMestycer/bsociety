@@ -1,24 +1,38 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import Link from "next/link"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { useCartStore, branches } from "@/lib/store/cart-store"
-import { Minus, Plus, Trash2, ShoppingBag, MapPin, Phone, CheckCircle } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import { CustomerInfoForm } from "@/components/cart/customer-info"
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useCartStore, branches } from "@/lib/store/cart-store";
+import {
+  Minus,
+  Plus,
+  Trash2,
+  ShoppingBag,
+  MapPin,
+  Phone,
+  CheckCircle,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { CustomerInfoForm } from "@/components/cart/customer-info";
 
 export default function CartPage() {
-  const [showConfirmDialog, setShowConfirmDialog] = useState(false)
-  const [showCustomerForm, setShowCustomerForm] = useState(false)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [orderSubmitted, setOrderSubmitted] = useState(false)
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [showCustomerForm, setShowCustomerForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderSubmitted, setOrderSubmitted] = useState(false);
 
   const {
     items,
@@ -30,26 +44,28 @@ export default function CartPage() {
     selectedBranch,
     setOrderType,
     setSelectedBranch,
-  } = useCartStore()
-  const language = "en" // This will be dynamic with i18n later
+  } = useCartStore();
+  const language = "en"; // This will be dynamic with i18n later
 
-  const deliveryCost = 15
-  const totalPrice = getTotalPrice()
-  const finalTotal = totalPrice + (totalPrice > 0 && orderType === "delivery" ? deliveryCost : 0)
+  const deliveryCost = 15;
+  const totalPrice = getTotalPrice();
+  const finalTotal =
+    totalPrice +
+    (totalPrice > 0 && orderType === "delivery" ? deliveryCost : 0);
 
   const handleConfirmOrder = async (customerInfo: {
-    name: string
-    phone: string
-    email: string
-    address: string
-    notes: string
+    name: string;
+    phone: string;
+    email: string;
+    address: string;
+    notes: string;
   }) => {
-    if (items.length === 0) return
+    if (items.length === 0) return;
 
-    setIsSubmitting(true)
+    setIsSubmitting(true);
 
     try {
-      const supabase = createClient()
+      const supabase = createClient();
 
       // Create order object with customer info
       const orderData = {
@@ -65,42 +81,51 @@ export default function CartPage() {
         total_amount: finalTotal,
         order_type: orderType,
         branch_id: selectedBranch?.id || null,
-        branch_name: selectedBranch ? (language === "ar" ? selectedBranch.nameAr : selectedBranch.name) : null,
-        branch_address: selectedBranch ? (language === "ar" ? selectedBranch.addressAr : selectedBranch.address) : null,
+        branch_name: selectedBranch
+          ? language === "ar"
+            ? selectedBranch.nameAr
+            : selectedBranch.name
+          : null,
+        branch_address: selectedBranch
+          ? language === "ar"
+            ? selectedBranch.addressAr
+            : selectedBranch.address
+          : null,
         branch_phone: selectedBranch?.phone || null,
         delivery_cost: orderType === "delivery" ? deliveryCost : 0,
         customer_name: customerInfo.name,
         customer_phone: customerInfo.phone,
         customer_email: customerInfo.email || null,
-        delivery_address: orderType === "delivery" ? customerInfo.address : null,
+        delivery_address:
+          orderType === "delivery" ? customerInfo.address : null,
         notes: customerInfo.notes || null,
         status: "pending",
         created_at: new Date().toISOString(),
-      }
+      };
 
-
-      const { data, error } = await supabase.from("orders").insert([orderData]).select()
+      const { data, error } = await supabase
+        .from("orders")
+        .insert([orderData])
+        .select();
 
       if (error) {
-        console.error("[v0] Supabase error:", error)
-        alert(`Failed to place order: ${error.message}`)
-        return
+        console.error("[v0] Supabase error:", error);
+        alert(`Failed to place order: ${error.message}`);
+        return;
       }
 
-      console.log("[v0] Order created successfully:", data)
-
       // Clear cart and show success
-      clearCart()
-      setOrderSubmitted(true)
-      setShowCustomerForm(false)
-      setShowConfirmDialog(false)
+      clearCart();
+      setOrderSubmitted(true);
+      setShowCustomerForm(false);
+      setShowConfirmDialog(false);
     } catch (error) {
-      console.error("[v0] Error placing order:", error)
-      alert("Failed to place order. Please try again.")
+      console.error("[v0] Error placing order:", error);
+      alert("Failed to place order. Please try again.");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   if (orderSubmitted) {
     return (
@@ -124,7 +149,7 @@ export default function CartPage() {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   if (items.length === 0) {
@@ -133,13 +158,15 @@ export default function CartPage() {
         <div className="max-w-md mx-auto text-center">
           <ShoppingBag className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
           <h1 className="text-2xl font-bold mb-2">Your cart is empty</h1>
-          <p className="text-muted-foreground mb-6">Add some delicious items from our menu to get started</p>
+          <p className="text-muted-foreground mb-6">
+            Add some delicious items from our menu to get started
+          </p>
           <Button asChild>
             <Link href="/menu">Browse Menu</Link>
           </Button>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -164,9 +191,15 @@ export default function CartPage() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lg">{language === "ar" ? item.nameAr : item.name}</h3>
-                      <p className="text-sm text-muted-foreground capitalize">{item.category}</p>
-                      <p className="text-lg font-bold text-primary mt-1">{item.price} EGP</p>
+                      <h3 className="font-semibold text-lg">
+                        {language === "ar" ? item.nameAr : item.name}
+                      </h3>
+                      <p className="text-sm text-muted-foreground capitalize">
+                        {item.category}
+                      </p>
+                      <p className="text-lg font-bold text-primary mt-1">
+                        {item.price} EGP
+                      </p>
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
@@ -183,23 +216,31 @@ export default function CartPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity - 1)
+                          }
                           className="h-8 w-8 p-0"
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span className="w-8 text-center font-medium">{item.quantity}</span>
+                        <span className="w-8 text-center font-medium">
+                          {item.quantity}
+                        </span>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity + 1)
+                          }
                           className="h-8 w-8 p-0"
                         >
                           <Plus className="h-3 w-3" />
                         </Button>
                       </div>
 
-                      <p className="text-sm font-medium">{item.price * item.quantity} EGP</p>
+                      <p className="text-sm font-medium">
+                        {item.price * item.quantity} EGP
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -236,12 +277,14 @@ export default function CartPage() {
 
                 {orderType === "pickup" && (
                   <div className="mt-4 space-y-3">
-                    <Label className="text-sm font-medium">Select Branch:</Label>
+                    <Label className="text-sm font-medium">
+                      Select Branch:
+                    </Label>
                     <RadioGroup
                       value={selectedBranch?.id || ""}
                       onValueChange={(value) => {
-                        const branch = branches.find((b) => b.id === value)
-                        setSelectedBranch(branch || null)
+                        const branch = branches.find((b) => b.id === value);
+                        setSelectedBranch(branch || null);
                       }}
                     >
                       {branches.map((branch) => (
@@ -255,7 +298,11 @@ export default function CartPage() {
                           <div className="ml-6 text-sm text-muted-foreground space-y-1">
                             <div className="flex items-center gap-1">
                               <MapPin className="h-3 w-3" />
-                              <span>{language === "ar" ? branch.addressAr : branch.address}</span>
+                              <span>
+                                {language === "ar"
+                                  ? branch.addressAr
+                                  : branch.address}
+                              </span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Phone className="h-3 w-3" />
@@ -304,7 +351,9 @@ export default function CartPage() {
                 </Button>
 
                 <p className="text-xs text-muted-foreground text-center">
-                  {orderType === "delivery" ? "Delivery time: 30-45 minutes" : "Ready for pickup in: 15-20 minutes"}
+                  {orderType === "delivery"
+                    ? "Delivery time: 30-45 minutes"
+                    : "Ready for pickup in: 15-20 minutes"}
                 </p>
               </CardContent>
             </Card>
@@ -317,7 +366,9 @@ export default function CartPage() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Complete Your Order</DialogTitle>
-            <DialogDescription>Please provide your contact information to place the order.</DialogDescription>
+            <DialogDescription>
+              Please provide your contact information to place the order.
+            </DialogDescription>
           </DialogHeader>
 
           <CustomerInfoForm
@@ -329,5 +380,5 @@ export default function CartPage() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
