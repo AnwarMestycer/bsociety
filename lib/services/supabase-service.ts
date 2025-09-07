@@ -30,6 +30,7 @@ export interface Room {
   amenities_en: string[]
   amenities_ar: string[]
   is_available: boolean
+  price: number
 }
 
 export interface Category {
