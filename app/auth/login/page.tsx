@@ -37,7 +37,6 @@ export default function LoginPage() {
         email,
         password,
       })
-      console.log(data)
       
       if (error) throw error
       
@@ -46,7 +45,6 @@ export default function LoginPage() {
       
       // Verify the user is authenticated
       const { data: { user }, error: userError } = await supabase.auth.getUser()
-      console.log("user", user)
       if (userError || !user) {
         throw new Error("Authentication verification failed")
       }
@@ -54,7 +52,6 @@ export default function LoginPage() {
         router.refresh()
         router.push("/admin")
       }, 200)
-      console.log("redirected to admin")
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred")
     } finally {
