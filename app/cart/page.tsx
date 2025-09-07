@@ -19,6 +19,7 @@ import {
 import { useCartStore, branches } from "@/lib/store/cart-store"
 import { Minus, Plus, Trash2, ShoppingBag, MapPin, Phone, CheckCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { useLocale } from "next-intl"
 
 export default function CartPage() {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
@@ -36,7 +37,8 @@ export default function CartPage() {
     setOrderType,
     setSelectedBranch,
   } = useCartStore()
-  const language = "en" // This will be dynamic with i18n later
+  
+  const language = useLocale()
 
   const deliveryCost = 15
   const totalPrice = getTotalPrice()
