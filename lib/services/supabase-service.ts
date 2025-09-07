@@ -36,6 +36,19 @@ export interface Room {
     maxAdvanceDays: number
     cancellationHours: number
   }
+  operatingHours: {
+    start: string
+    end: string
+    days: string[]
+  }
+  locationAr: string
+  sizeAr: string
+  featuresAr: string[]
+  amenities: string[]
+  location: string
+  size: string
+  features: string[]
+  duration: string
 }
 
 export interface Category {

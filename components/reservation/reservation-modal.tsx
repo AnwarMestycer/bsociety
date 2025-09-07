@@ -379,7 +379,7 @@ export function ReservationModal({
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-2">
-                    {room?.amenities?.map((amenity, index) => (
+                    {room?.amenities?.map((amenity: string, index: number) => (
                       <div
                         key={index}
                         className="flex items-center gap-2 text-sm"
