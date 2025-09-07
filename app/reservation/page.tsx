@@ -18,6 +18,7 @@ interface ReservationFormData {
   halfDayPeriod?: "first_half" | "second_half";
   notes: string;
   timePeriod: "first_half" | "second_half";
+  email: string;
 }
 
 export default function ReservationPage() {
