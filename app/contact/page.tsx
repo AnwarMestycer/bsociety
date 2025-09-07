@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -14,7 +14,7 @@ import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from "lucide-react"
 export default function ContactPage() {
   const t = useTranslations("contact")
   const { toast } = useToast()
-  const language = "en" // This will be dynamic with i18n later
+  const language = useLocale() // This will be dynamic with i18n later
 
   const [formData, setFormData] = useState({
     name: "",

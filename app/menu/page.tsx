@@ -4,11 +4,12 @@ import { useState, useMemo } from "react"
 import { ProductCard } from "@/components/menu/product-card"
 import { MenuFilters } from "@/components/menu/menu-filters"
 import { menuData } from "@/lib/data/menu-data"
+import { useLocale } from "next-intl"
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
-  const language = "en" // This will be dynamic with i18n later
+  const language = useLocale() // This will be dynamic with i18n later
 
   const filteredProducts = useMemo(() => {
     let filtered = menuData

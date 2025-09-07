@@ -6,12 +6,13 @@ import { ReservationModal } from "@/components/reservation/reservation-modal"
 import { roomsData } from "@/lib/data/rooms-data"
 import type { Room, ReservationFormData } from "@/lib/data/rooms-data"
 import { useToast } from "@/hooks/use-toast"
+import { useLocale } from "next-intl"
 
 export default function ReservationPage() {
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { toast } = useToast()
-  const language = "en" // This will be dynamic with i18n later
+  const language = useLocale() // This will be dynamic with i18n later
 
   const handleReserve = (room: Room) => {
     setSelectedRoom(room)
