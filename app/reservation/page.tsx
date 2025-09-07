@@ -89,7 +89,6 @@ export default function ReservationPage() {
       toast({
         title: "Error",
         description: "Failed to submit reservation. Please try again.",
-        variant: "destructive"
       })
     }
   }
