@@ -84,8 +84,7 @@ export default function ReservationPage() {
           description:
             language === "ar"
               ? "فشل في إنشاء الحجز. حاول مرة أخرى."
-              : "Failed to create reservation. Please try again.",
-          variant: "destructive",
+              : "Failed to create reservation. Please try again."
         });
         return;
       }
@@ -107,8 +106,7 @@ export default function ReservationPage() {
         description:
           language === "ar"
             ? "فشل في إنشاء الحجز. حاول مرة أخرى."
-            : "Failed to create reservation. Please try again.",
-        variant: "destructive",
+            : "Failed to create reservation. Please try again."
       });
     }
   };
