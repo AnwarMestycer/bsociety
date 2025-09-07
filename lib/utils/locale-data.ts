@@ -34,7 +34,7 @@ export async function getLocalizedProducts(locale: string) {
       description: locale === "ar" ? product.description_ar : product.description_en,
       category: {
         ...product.categories,
-        name: locale === "ar" ? product.categories?.name_ar : product.categories?.name_en,
+        name: locale === "ar" ? product?.name_ar : product?.name_en,
       },
     })) || []
   )
