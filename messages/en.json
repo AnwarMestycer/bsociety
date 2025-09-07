@@ -171,6 +171,10 @@
     }
   },
   "contact": {
+    "success": {
+      "title": "Message Sent",
+      "description": "Thank you! We'll get back to you soon."
+    },
     "hero": {
       "title": "Get in Touch",
       "subtitle": "We'd love to hear from you"
@@ -280,13 +284,5 @@
     "completed": "Completed",
     "cancelled": "Cancelled",
     "processing": "Processing"
-  }
-}
-  },
-  "contact": {
-    "success": {
-      "title": "Message Sent",
-      "description": "Thank you! We'll get back to you soon."
-    }
   }
 }
