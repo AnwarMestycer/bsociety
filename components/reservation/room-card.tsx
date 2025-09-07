@@ -10,7 +10,7 @@ import { Users, Clock } from "lucide-react"
 interface RoomCardProps {
   room: Room
   onReserve: (room: Room) => void
-  language?: "en" | "ar"
+  language?: "en" | "ar" | string
 }
 
 export function RoomCard({ room, onReserve, language = "en" }: RoomCardProps) {

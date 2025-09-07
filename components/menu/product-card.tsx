@@ -9,7 +9,7 @@ import { Plus } from "lucide-react"
 
 interface ProductCardProps {
   product: Product
-  language?: "en" | "ar"
+  language?: "en" | "ar" | string
 }
 
 export function ProductCard({ product, language = "en" }: ProductCardProps) {
