@@ -5,6 +5,7 @@ import { ProductCard } from "@/components/menu/product-card"
 import { MenuFilters } from "@/components/menu/menu-filters"
 import { getProducts, getCategories, type Product, type Category } from "@/lib/services/supabase-service"
 import { Loader2 } from "lucide-react"
+import { useLocale } from "next-intl"
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState("all")
@@ -13,7 +14,7 @@ export default function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const language = "en" // This will be dynamic with i18n later
+  const language = useLocale() // This will be dynamic with i18n later
 
   useEffect(() => {
     async function fetchData() {

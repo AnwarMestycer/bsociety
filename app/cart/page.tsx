@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { CustomerInfoForm } from "@/components/cart/customer-info";
+import { useLocale } from "next-intl";
 
 export default function CartPage() {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -45,7 +46,7 @@ export default function CartPage() {
     setOrderType,
     setSelectedBranch,
   } = useCartStore();
-  const language = "en"; // This will be dynamic with i18n later
+  const language = useLocale() // This will be dynamic with i18n later
 
   const deliveryCost = 15;
   const totalPrice = getTotalPrice();

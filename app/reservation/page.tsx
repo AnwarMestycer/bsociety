@@ -7,6 +7,7 @@ import { getRooms, type Room } from "@/lib/services/supabase-service";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useLocale } from "next-intl";
 
 interface ReservationFormData {
   firstName: string;
@@ -26,7 +27,7 @@ export default function ReservationPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
-  const language = "en"; // This will be dynamic with i18n later
+  const language =  useLocale(); // This will be dynamic with i18n later
 
   useEffect(() => {
     async function fetchRooms() {
