@@ -33,7 +33,7 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Image
-                src="/assets/logo-bsociety.jpg"
+                src="/assets/logo-bsociety.png"
                 alt="B'society Logo"
                 width={40}
                 height={40}

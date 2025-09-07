@@ -96,7 +96,7 @@ export function Navbar() {
           {/* Logo */}
           <Link href="/" className="flex items-center">
             <Image
-              src="/assets/logo-bsociety.jpg"
+              src="/assets/logo-bsociety.png"
               alt="B'society Logo"
               width={40}
               height={40}

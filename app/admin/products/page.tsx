@@ -63,7 +63,7 @@ export default async function ProductsPage() {
             <Card key={product.id} className="overflow-hidden">
               <div className="relative h-48">
                 <Image
-                  src={product.image || "/assets/logo-bsociety.jpg"}
+                  src={product.image_url || "/assets/logo-bsociety.png"}
                   alt={product.name_en}
                   fill
                   className="object-cover"

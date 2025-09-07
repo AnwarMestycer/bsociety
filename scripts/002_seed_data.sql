@@ -31,7 +31,7 @@ BEGIN
     ('Iced Coffee', 'قهوة مثلجة', 'Refreshing iced coffee', 'قهوة مثلجة منعشة', 35.00, '/assets/drinks/drink2.jpeg', cold_drinks_id),
     ('Berry Smoothie', 'عصير التوت', 'Fresh berry smoothie', 'عصير التوت الطازج', 45.00, '/assets/drinks/drink1.jpeg', cold_drinks_id),
     ('Fresh Orange Juice', 'عصير برتقال طازج', 'Freshly squeezed orange juice', 'عصير برتقال طازج معصور', 25.00, '/fresh-orange-juice.jpg', cold_drinks_id),
-    ('Lemonade', 'ليمونادة', 'Fresh lemonade with mint', 'ليمونادة طازجة مع النعناع', 20.00, '/fresh-lemonade-mint.jpg', cold_drinks_id),
+    ('Lemonade', 'ليمونادة', 'Fresh lemonade with mint', 'ليمونادة طازجة مع النعناع', 20.00, '/assets/drinks/drink3.jpeg', cold_drinks_id),
     
     -- Cakes & Desserts
     ('Chocolate Bundt Cake', 'كيك الشوكولاتة', 'Rich chocolate bundt cake with vanilla ice cream', 'كيك الشوكولاتة الغني مع آيس كريم الفانيليا', 65.00, '/assets/cakes/cake1.jpeg', cakes_id),

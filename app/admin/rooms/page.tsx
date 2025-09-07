@@ -48,7 +48,7 @@ export default async function RoomsPage() {
             <Card key={room.id} className="overflow-hidden">
               <div className="relative h-48">
                 <Image
-                  src={room.image || "/assets/logo-bsociety.jpg"}
+                  src={room.image || "/assets/logo-bsociety.png"}
                   alt={room.name_en}
                   fill
                   className="object-cover"

@@ -10,7 +10,7 @@ interface MenuFiltersProps {
   onCategoryChange: (category: string) => void
   searchQuery: string
   onSearchChange: (query: string) => void
-  language?: "en" | "ar"
+  language?: "en" | "ar" | string
   categories: Category[]
 }
 

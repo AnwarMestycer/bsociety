@@ -27,7 +27,7 @@ export default function HomePage() {
         <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
           <div className="mb-8">
             <Image
-              src="/assets/logo-bsociety.jpg"
+              src="/assets/logo-bsociety.png"
               alt="B'society Logo"
               width={120}
               height={120}
