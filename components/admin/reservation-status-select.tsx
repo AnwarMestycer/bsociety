@@ -14,7 +14,7 @@ import { useState } from "react";
 interface ReservationStatusSelectProps {
   reservationId: string;
   currentStatus: string;
-  onStatusUpdated: (newStatus: string) => void;
+  onStatusUpdated: (newStatus: string, reservationId: string) => void;
 }
 
 export function ReservationStatusSelect({
