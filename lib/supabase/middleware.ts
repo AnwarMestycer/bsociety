@@ -1,30 +1,56 @@
-import { NextResponse, type NextRequest } from "next/server"
-import { createClient } from "./middleware-client"
+// middleware.ts - Place this in your project root
+import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs'
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
-export async function middleware(request: NextRequest) {
-  const response = NextResponse.next()
-  const supabase = createClient(request, response)
+export async function middleware(req: NextRequest) {
+  const res = NextResponse.next()
+  const supabase = createMiddlewareClient({ req, res })
 
-  // Try to refresh the session first
-  await supabase.auth.getSession()
+  // Refresh session if expired - required for Server Components
+  const { data: { session } } = await supabase.auth.getSession()
 
-  // IMPORTANT: If you remove getUser() and you use server-side rendering
-  // with the Supabase client, your users may be randomly logged out.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // Protect admin routes
+  if (req.nextUrl.pathname.startsWith('/admin')) {
+    if (!session) {
+      // No session, redirect to login
+      return NextResponse.redirect(new URL('/auth/login', req.url))
+    }
 
-  // Only protect /admin routes
-  if (!user && request.nextUrl.pathname.startsWith("/admin")) {
-    const url = request.nextUrl.clone()
-    url.pathname = "/auth/login"
-    return NextResponse.redirect(url)
+    // Check if user has proper role in users table
+    const { data: user } = await supabase
+      .from('users')
+      .select('role')
+      .eq('auth_id', session.user.id)
+      .single()
+
+    if (!user || !['ADMIN', 'MANAGER'].includes(user.role)) {
+      // User doesn't exist in users table or doesn't have proper role
+      return NextResponse.redirect(new URL('/auth/login', req.url))
+    }
+
+    // Additional check for admin-only routes
+    if (req.nextUrl.pathname.includes('/managers') && user.role !== 'ADMIN') {
+      return NextResponse.redirect(new URL('/admin', req.url))
+    }
   }
 
-  return response
+  // Redirect authenticated users away from login page
+  if (req.nextUrl.pathname.startsWith('/auth/login') && session) {
+    const { data: user } = await supabase
+      .from('users')
+      .select('role')
+      .eq('auth_id', session.user.id)
+      .single()
+
+    if (user && ['ADMIN', 'MANAGER'].includes(user.role)) {
+      return NextResponse.redirect(new URL('/admin', req.url))
+    }
+  }
+
+  return res
 }
 
-// Limit middleware to specific routes
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ['/admin/:path*', '/auth/:path*']
 }
