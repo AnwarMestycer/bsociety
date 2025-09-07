@@ -75,11 +75,11 @@ export default async function RoomsPage() {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">Duration:</span>
-                    <span className="font-semibold">{room.duration.replace("_", " ")}</span>
+                    <span className="font-semibold">{room?.duration?.replace("_", " ")}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">Price:</span>
-                    <span className="font-semibold">EGP {room.price}</span>
+                    <span className="font-semibold">EGP {room?.price}</span>
                   </div>
                   {room.description_en && (
                     <p className="text-sm text-gray-600 mt-2 line-clamp-2">
