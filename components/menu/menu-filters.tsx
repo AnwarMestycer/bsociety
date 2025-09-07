@@ -1,9 +1,8 @@
 "use client"
 
-import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Coffee, Cake, Glass, Sandwich } from "lucide-react"
+import { Coffee, Cake, Glasses, Sandwich } from "lucide-react"
 import { useLocale } from "next-intl"
 
 interface MenuFiltersProps {
@@ -16,7 +15,7 @@ export function MenuFilters({ selectedCategory, onCategoryChange }: MenuFiltersP
 
   const categories = [
     { id: "all", name: "All", nameAr: "الكل", icon: Coffee },
-    { id: "drinks", name: "Drinks", nameAr: "المشروبات", icon: Glass },
+    { id: "drinks", name: "Drinks", nameAr: "المشروبات", icon: Glasses },
     { id: "cakes", name: "Cakes", nameAr: "الكيك", icon: Cake },
     { id: "sandwiches", name: "Sandwiches", nameAr: "الساندويتشات", icon: Sandwich },
   ]

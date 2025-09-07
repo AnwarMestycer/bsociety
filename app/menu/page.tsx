@@ -9,7 +9,7 @@ import { useLocale } from "next-intl"
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
-  const language = useLocale() // This will be dynamic with i18n later
+  const language = useLocale()
 
   const filteredProducts = useMemo(() => {
     let filtered = menuData
@@ -49,16 +49,23 @@ export default function MenuPage() {
         <MenuFilters
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          language={language}
         />
       </div>
 
       {/* Products Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {filteredProducts.map((product) => (
-          <ProductCard key={product.id} product={product} language={language} />
+          <ProductCard key={product.id} product={{
+            id: product.id,
+            name_en: product.name,
+            name_ar: product.nameAr,
+            price: product.price,
+            image: product.image,
+            category: product.category,
+            description_en: product.description,
+            description_ar: product.descriptionAr,
+            is_available: true
+          }} />
         ))}
       </div>
 

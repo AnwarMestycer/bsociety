@@ -4,7 +4,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Coffee, Cake, Glass } from "lucide-react"
+import { Plus, Coffee, Cake, Glasses } from "lucide-react"
 import { useCartStore } from "@/lib/store/cart-store"
 import { useLocale } from "next-intl"
 
@@ -31,7 +31,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const getCategoryIcon = (category: string) => {
     switch (category.toLowerCase()) {
       case "drinks":
-        return <Glass className="h-4 w-4" />
+        return <Glasses className="h-4 w-4" />
       case "cakes":
         return <Cake className="h-4 w-4" />
       case "sandwiches":
