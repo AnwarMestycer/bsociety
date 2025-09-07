@@ -31,6 +31,11 @@ export interface Room {
   amenities_ar: string[]
   is_available: boolean
   price: number
+  bookingRules: {
+    minAdvanceHours: number
+    maxAdvanceDays: number
+    cancellationHours: number
+  }
 }
 
 export interface Category {
