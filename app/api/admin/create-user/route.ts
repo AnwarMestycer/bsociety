@@ -217,14 +217,6 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (profileError2) {
-      console.log('❌ Profile creation error:', {
-        message: profileError2.message,
-        code: profileError2.code,
-        details: profileError2.details,
-        hint: profileError2.hint,
-        constraint: profileError2.constraint
-      });
-      
       // Clean up the auth user since profile creation failed
       console.log('🧹 Cleaning up auth user due to profile creation failure...');
       const { error: cleanupError } = await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
@@ -234,11 +226,6 @@ export async function POST(request: NextRequest) {
       
       // Handle specific profile creation errors
       if (profileError2.code === '23505') { // unique_violation
-        if (profileError2.constraint === 'users_email_key') {
-          return NextResponse.json({ 
-            error: `Email "${normalizedEmail}" already exists in the database` 
-          }, { status: 400 });
-        }
         return NextResponse.json({ 
           error: 'Database constraint violation: User with this email or ID already exists' 
         }, { status: 400 });
