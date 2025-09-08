@@ -30,7 +30,7 @@
   },
   "home": {
     "hero": {
-      "title": "ON THE MOVE",
+      "title": "B'Society",
       "subtitle": "Premium Coffee Experience",
       "description": "Discover exceptional coffee in an elegant atmosphere. From artisanal espresso to gourmet desserts, we craft every moment with passion.",
       "exploreMenu": "Explore Menu",
@@ -53,8 +53,8 @@
     },
     "gallery": {
       "title": "ON THE MOVE ",
-      "description": "BUILD BEGIN BELONG BEYOND BORDERS BOND BLEND BIG DREAMS"
-    }
+      "description": "BUILD, BEGIN, BELONG, BEYOND, BORDERS, BOND, BLEND, BIG DREAMS"
+    } 
   },
   "menu": {
     "title": "Our Menu",
