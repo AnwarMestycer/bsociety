@@ -120,16 +120,7 @@ export function AdminSidebar() {
           </Link>
         ))}
       </nav>
-      <div className="absolute bottom-0 w-full flex items-center justify-center py-4">
-        <Button
-          onClick={handleLogout}
-          variant="outline"
-          className="mx-auto bg-transparent"
-        >
-          <LogOut className="mr-2 h-4 w-4" />
-          Logout
-        </Button>
-      </div>
+      
     </div>
   );
 }
