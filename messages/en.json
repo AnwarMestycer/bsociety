@@ -93,7 +93,7 @@
     "amenities": "Amenities",
     "bookNow": "Book Now",
     "form": {
-      
+
       "title": "Book Room",
       "firstName": "First Name",
       "lastName": "Last Name",
@@ -199,7 +199,7 @@
       "subtitle": "Multiple ways to reach us",
       "address": {
         "title": "Visit Us",
-        "content": "Tanta - Geish street in front of 306\nMansoura 1 - In front of Ramada Hotel Mashaya "
+        "content": "Tanta - Geish street in front of 306 \n Mansoura 1 - In front of Ramada Hotel Mashaya "
       },
       "phone": {
         "title": "Call Us",
@@ -249,7 +249,7 @@
     "openingHours": "Opening Hours",
     "weekdays": "Monday - Friday: 7:00 AM - 01:00 AM",
     "weekends": "Saturday - Sunday: 8:00 AM - 01:00 AM",
-    "address": "Tanta - Geish street in front of 306\nMansoura1-In front of Ramada Hotel Mashaya",
+    "address": "Tanta - Geish street in front of 306 \n Mansoura1-In front of Ramada Hotel Mashaya",
     "phone": " +20403576545",
     "email": "info@bsociety.com",
     "rights": "© 2024 B'Society . All rights reserved."
