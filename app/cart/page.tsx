@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCartStore, branches } from "@/lib/store/cart-store";
+import { useCartStore } from "@/lib/store/cart-store";
 import {
   Minus,
   Plus,
@@ -24,6 +24,7 @@ import {
   MapPin,
   Phone,
   CheckCircle,
+  Loader2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { CustomerInfoForm } from "@/components/cart/customer-info";
@@ -34,6 +35,7 @@ export default function CartPage() {
   const [showCustomerForm, setShowCustomerForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderSubmitted, setOrderSubmitted] = useState(false);
+  const [isLoadingBranches, setIsLoadingBranches] = useState(true);
 
   const {
     items,
@@ -43,8 +45,10 @@ export default function CartPage() {
     getTotalPrice,
     orderType,
     selectedBranch,
+    branches,
     setOrderType,
     setSelectedBranch,
+    setBranches,
   } = useCartStore();
   const language = useLocale() // This will be dynamic with i18n later
 
@@ -53,6 +57,31 @@ export default function CartPage() {
   const finalTotal =
     totalPrice +
     (totalPrice > 0 && orderType === "delivery" ? deliveryCost : 0);
+
+  // Fetch branches on component mount
+  useEffect(() => {
+    const fetchBranches = async () => {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from("branches")
+          .select("*")
+          .order("name_en");
+
+        if (error) {
+          console.error("Error fetching branches:", error);
+        } else {
+          setBranches(data || []);
+        }
+      } catch (error) {
+        console.error("Error fetching branches:", error);
+      } finally {
+        setIsLoadingBranches(false);
+      }
+    };
+
+    fetchBranches();
+  }, [setBranches]);
 
   const handleConfirmOrder = async (customerInfo: {
     name: string;
@@ -82,17 +111,6 @@ export default function CartPage() {
         total_amount: finalTotal,
         order_type: orderType,
         branch_id: selectedBranch?.id || null,
-        branch_name: selectedBranch
-          ? language === "ar"
-            ? selectedBranch.nameAr
-            : selectedBranch.name
-          : null,
-        branch_address: selectedBranch
-          ? language === "ar"
-            ? selectedBranch.addressAr
-            : selectedBranch.address
-          : null,
-        branch_phone: selectedBranch?.phone || null,
         delivery_cost: orderType === "delivery" ? deliveryCost : 0,
         customer_name: customerInfo.name,
         customer_phone: customerInfo.phone,
@@ -276,11 +294,18 @@ export default function CartPage() {
                   </div>
                 </RadioGroup>
 
-                {orderType === "pickup" && (
-                  <div className="mt-4 space-y-3">
-                    <Label className="text-sm font-medium">
-                      Select Branch:
-                    </Label>
+                {/* Branch Selection - Show for both delivery and pickup */}
+                <div className="mt-4 space-y-3">
+                  <Label className="text-sm font-medium">
+                    Select Branch:
+                  </Label>
+                  
+                  {isLoadingBranches ? (
+                    <div className="flex items-center justify-center p-4">
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      <span className="text-sm text-muted-foreground">Loading branches...</span>
+                    </div>
+                  ) : branches.length > 0 ? (
                     <RadioGroup
                       value={selectedBranch?.id || ""}
                       onValueChange={(value) => {
@@ -293,7 +318,7 @@ export default function CartPage() {
                           <div className="flex items-center space-x-2">
                             <RadioGroupItem value={branch.id} id={branch.id} />
                             <Label htmlFor={branch.id} className="font-medium">
-                              {language === "ar" ? branch.nameAr : branch.name}
+                              {language === "ar" ? branch.name_ar : branch.name_en}
                             </Label>
                           </div>
                           <div className="ml-6 text-sm text-muted-foreground space-y-1">
@@ -301,20 +326,22 @@ export default function CartPage() {
                               <MapPin className="h-3 w-3" />
                               <span>
                                 {language === "ar"
-                                  ? branch.addressAr
-                                  : branch.address}
+                                  ? branch.address_ar
+                                  : branch.address_en}
                               </span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Phone className="h-3 w-3" />
-                              <span>{branch.phone}</span>
+                              <span>{branch.branch_phone}</span>
                             </div>
                           </div>
                         </div>
                       ))}
                     </RadioGroup>
-                  </div>
-                )}
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No branches available</p>
+                  )}
+                </div>
               </CardContent>
             </Card>
 
@@ -345,7 +372,7 @@ export default function CartPage() {
                 <Button
                   className="w-full"
                   size="lg"
-                  disabled={orderType === "pickup" && !selectedBranch}
+                  disabled={!selectedBranch || isLoadingBranches}
                   onClick={() => setShowCustomerForm(true)}
                 >
                   Confirm Order

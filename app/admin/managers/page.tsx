@@ -163,6 +163,23 @@ export default function UserManagement() {
         throw new Error("Authentication required");
       }
 
+      // Debug: Check if user exists before creating
+      console.log("Checking if user exists before creation...");
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('id, email, auth_id')
+        .eq('email', formData.email)
+        .single();
+
+      if (existingUser) {
+        console.log("User already exists in public.users:", existingUser);
+        toast({
+          title: "Error",
+          description: "User with this email already exists in users table",
+        });
+        return;
+      }
+
       console.log("Making API call to create user...");
       console.log("Request data:", {
         email: formData.email,

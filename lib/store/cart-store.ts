@@ -13,11 +13,11 @@ export interface CartItem {
 
 export interface Branch {
   id: string
-  name: string
-  nameAr: string
-  address: string
-  addressAr: string
-  phone: string
+  name_en: string
+  name_ar: string
+  address_en: string
+  address_ar: string
+  branch_phone: string
 }
 
 export type OrderType = "delivery" | "pickup"
@@ -26,6 +26,7 @@ interface CartStore {
   items: CartItem[]
   orderType: OrderType
   selectedBranch: Branch | null
+  branches: Branch[]
   addItem: (item: Omit<CartItem, "quantity">) => void
   removeItem: (id: string) => void
   updateQuantity: (id: string, quantity: number) => void
@@ -34,34 +35,8 @@ interface CartStore {
   getTotalPrice: () => number
   setOrderType: (type: OrderType) => void
   setSelectedBranch: (branch: Branch | null) => void
+  setBranches: (branches: Branch[]) => void
 }
-
-export const branches: Branch[] = [
-  {
-    id: "mansoura-1",
-    name: "Mansoura I",
-    nameAr: "المنصورة الأولى",
-    address: "In front of Ramada Hotel, Mashaya",
-    addressAr: "أمام فندق رمادا، مشايا",
-    phone: "0502213822",
-  },
-  {
-    id: "mansoura-2",
-    name: "Mansoura II",
-    nameAr: "المنصورة الثانية",
-    address: "In front of Marshal El Gezera Hotel, Mashaya",
-    addressAr: "أمام فندق مارشال الجزيرة، مشايا",
-    phone: "0502200896",
-  },
-  {
-    id: "tanta",
-    name: "Tanta",
-    nameAr: "طنطا",
-    address: "Geish street in front of 306",
-    addressAr: "شارع الجيش أمام 306",
-    phone: "0403576545",
-  },
-]
 
 export const useCartStore = create<CartStore>()(
   persist(
@@ -69,6 +44,7 @@ export const useCartStore = create<CartStore>()(
       items: [],
       orderType: "delivery",
       selectedBranch: null,
+      branches: [],
 
       addItem: (item) => {
         const existingItem = get().items.find((i) => i.id === item.id)
@@ -128,9 +104,19 @@ export const useCartStore = create<CartStore>()(
       setSelectedBranch: (branch) => {
         set({ selectedBranch: branch })
       },
+
+      setBranches: (branches) => {
+        set({ branches })
+      },
     }),
     {
       name: "bsociety-cart",
+      partialize: (state) => ({
+        items: state.items,
+        orderType: state.orderType,
+        selectedBranch: state.selectedBranch,
+        // Don't persist branches as they should be fetched fresh
+      }),
     },
   ),
 )

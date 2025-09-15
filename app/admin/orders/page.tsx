@@ -3,16 +3,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
-import { ShoppingBag, Package, Clock, AlertCircle } from "lucide-react";
+import { ShoppingBag, Package, Clock, AlertCircle, MapPin, Truck } from "lucide-react";
 
 export default async function OrdersPage() {
   const supabase = await createClient();
 
   try {
-    // Now fetch the orders with related data
+    // Fetch orders with branch information using a join
     const { data: orders, error } = await supabase
       .from("orders")
-      .select(`*`)
+      .select(`
+        *,
+        branches (
+          id,
+          name_en,
+          name_ar,
+          address_en,
+          address_ar,
+          branch_phone
+        )
+      `)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -50,6 +60,17 @@ export default async function OrdersPage() {
       }
     };
 
+    const getOrderTypeColor = (orderType: string) => {
+      switch (orderType.toLowerCase()) {
+        case "delivery":
+          return "bg-blue-50 text-blue-700 border-blue-200";
+        case "pickup":
+          return "bg-purple-50 text-purple-700 border-purple-200";
+        default:
+          return "bg-gray-50 text-gray-700 border-gray-200";
+      }
+    };
+
     const formatDate = (dateString: string) => {
       return new Date(dateString).toLocaleString();
     };
@@ -76,20 +97,100 @@ export default async function OrdersPage() {
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div className="space-y-1">
-                      <CardTitle className="text-lg">
-                        Order #{order.id.toString().slice(-8)}
-                      </CardTitle>
-                      <p className="text-sm text-gray-600 font-medium">
-                        {order.customer_name || "No name provided"}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        📞 {order.customer_phone || "No phone provided"}
-                      </p>
-                      {order.delivery_address && (
+                      <div className="flex items-center gap-3">
+                        <CardTitle className="text-lg">
+                          Order #{order.id.toString().slice(-8)}
+                        </CardTitle>
+                        <Badge className={getOrderTypeColor(order.order_type || "")}>
+                          <div className="flex items-center gap-1">
+                            {order.order_type === "delivery" ? (
+                              <Truck className="h-3 w-3" />
+                            ) : (
+                              <Package className="h-3 w-3" />
+                            )}
+                            {order.order_type?.toUpperCase() || "UNKNOWN"}
+                          </div>
+                        </Badge>
+                      </div>
+                      
+                      {/* Show delivery address for delivery orders */}
+                      {order.order_type === "delivery" && order.delivery_address && (
                         <p className="text-sm text-gray-600">
                           📍 {order.delivery_address}
                         </p>
                       )}
+                      
+                      {/* Show branch information for pickup orders */}
+                      {order.order_type === "pickup" && order.branches && (
+                        <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mt-2">
+                          <p className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-1">
+                            <MapPin className="h-3 w-3" />
+                            Pickup Branch:
+                          </p>
+                          <p className="text-sm text-purple-700 font-medium">
+                            {order.branches.name_en}
+                          </p>
+                          <p className="text-xs text-purple-600">
+                            📞 {order.branches.branch_phone}
+                          </p>
+                          
+                          {/* Customer pickup information */}
+                          <div className="mt-2 pt-2 border-t border-purple-200">
+                            <p className="text-xs font-medium text-purple-800 mb-1">Customer Info:</p>
+                            <p className="text-xs text-purple-700">
+                              👤 {order.customer_name || "No name"}
+                            </p>
+                            <p className="text-xs text-purple-700">
+                              📱 {order.customer_phone || "No phone"}
+                            </p>
+                            {order.customer_email && (
+                              <p className="text-xs text-purple-700">
+                                ✉️ {order.customer_email}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Show fallback branch info if branches relation is null but branch_name exists */}
+                      {order.order_type === "pickup" && !order.branches && order.branch_name && (
+                        <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mt-2">
+                          <p className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-1">
+                            <MapPin className="h-3 w-3" />
+                            Pickup Branch:
+                          </p>
+                          <p className="text-sm text-purple-700 font-medium">
+                            {order.branch_name}
+                          </p>
+                          {order.branch_address && (
+                            <p className="text-xs text-purple-600">
+                              {order.branch_address}
+                            </p>
+                          )}
+                          {order.branch_phone && (
+                            <p className="text-xs text-purple-600">
+                              📞 {order.branch_phone}
+                            </p>
+                          )}
+                          
+                          {/* Customer pickup information */}
+                          <div className="mt-2 pt-2 border-t border-purple-200">
+                            <p className="text-lg font-medium text-purple-800 mb-1">Customer Info:</p>
+                            <p className="text-md text-purple-700">
+                              👤 {order.customer_name || "No name"}
+                            </p>
+                            <p className="text-md text-purple-700">
+                              📱 {order.customer_phone || "No phone"}
+                            </p>
+                            {order.customer_email && (
+                              <p className="text-md text-purple-700">
+                                ✉️ {order.customer_email}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
                       <p className="text-xs text-gray-500">
                         🕒 {formatDate(order.created_at)}
                       </p>
@@ -128,11 +229,11 @@ export default async function OrdersPage() {
                             </span>
                           </div>
                         ))}
-                        {order.delivery_fee && (
+                        {order.delivery_cost && order.delivery_cost > 0 && (
                           <div className="flex justify-between items-center text-sm border-t pt-2">
                             <span className="text-gray-600">Delivery Fee:</span>
                             <span className="font-medium">
-                              EGP {order.delivery_fee}
+                              EGP {order.delivery_cost}
                             </span>
                           </div>
                         )}
@@ -143,6 +244,16 @@ export default async function OrdersPage() {
                       </p>
                     )}
                   </div>
+
+                  {/* Customer Notes */}
+                  {order.notes && (
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-gray-700">Notes:</h4>
+                      <p className="text-sm text-gray-600 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                        {order.notes}
+                      </p>
+                    </div>
+                  )}
 
                   {/* Order Status Update */}
                   <div className="pt-2 border-t">
@@ -201,8 +312,8 @@ export default async function OrdersPage() {
             An unexpected error occurred:{" "}
             {error instanceof Error ? error.message : "Unknown error"}
           </AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
+          </Alert>
+        </div>
+      );
+    }
 }
