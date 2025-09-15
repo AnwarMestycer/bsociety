@@ -88,11 +88,12 @@
     "description": "Book our premium spaces for meetings, events, or private gatherings",
     "capacity": "Capacity",
     "people": "people",
-    "fullDay": "Full Day",
-    "halfDay": "Half Day",
+    "By Hour": "30 EGP",
+    "By person": "30 EGP",
     "amenities": "Amenities",
     "bookNow": "Book Now",
     "form": {
+
       "title": "Book Room",
       "firstName": "First Name",
       "lastName": "Last Name",
@@ -198,11 +199,11 @@
       "subtitle": "Multiple ways to reach us",
       "address": {
         "title": "Visit Us",
-        "content": "Tanta - Geish street in front of 306"
+        "content": "Tanta - Geish street in front of 306\n                             Mansoura 1 - In front of Ramada Hotel Mashaya "
       },
       "phone": {
         "title": "Call Us",
-        "content": "+20403576545"
+        "content": "+20403576545\n0502213822"
       },
       "email": {
         "title": "Email Us",
@@ -210,11 +211,11 @@
       },
       "hours": {
         "title": "Opening Hours",
-        "content": "Mon-Fri: 7:00 AM - 11:00 PM\nSat-Sun: 8:00 AM - 12:00 AM"
+        "content": "Mon-Fri: 7:00 AM - 01:00 AM\nSat-Sun: 8:00 AM - 01:00 AM"
       }
     },
     "map": {
-      "title": "Find Us",
+      "title": "Find Us",           
       "subtitle": "Tanta - Geish street in front of 306",
       "placeholder": "Interactive map will be displayed here"
     },
@@ -223,7 +224,7 @@
       "subtitle": "Quick answers to common questions",
       "questions": {
         "1": {
-          "question": "Do you offer WiFi?",
+          "question": "Do you offer WiFi ?",
           "answer": "Yes! We provide free high-speed WiFi for all our customers. Perfect for remote work or studying."
         },
         "2": {
@@ -231,12 +232,12 @@
           "answer": "Absolutely! You can book our private rooms for meetings, events, or special occasions through our reservation system."
         },
         "3": {
-          "question": "Do you have parking?",
+          "question": "Do you have parking ?",
           "answer": "We have limited street parking available. We recommend using public transportation or ride-sharing services."
         },
         "4": {
           "question": "Are you pet-friendly?",
-          "answer": "Yes, we welcome well-behaved pets in our outdoor seating area. Please keep them on a leash."
+          "answer": "Yes, we welcome well-behaved pets in our outdoor seating area . Please keep them on a leash."
         }
       }
     }
@@ -246,12 +247,12 @@
     "contactInfo": "Contact Information",
     "followUs": "Follow Us",
     "openingHours": "Opening Hours",
-    "weekdays": "Monday - Friday: 7:00 AM - 11:00 PM",
-    "weekends": "Saturday - Sunday: 8:00 AM - 12:00 AM",
-    "address": "Tanta - Geish street in front of 306",
+    "weekdays": "Monday - Friday: 7:00 AM - 01:00 AM",
+    "weekends": "Saturday - Sunday: 8:00 AM - 01:00 AM",
+    "address": "Tanta - Geish street in front of 306 \n Mansoura1-In front of Ramada Hotel Mashaya",
     "phone": " +20403576545",
     "email": "info@bsociety.com",
-    "rights": "© 2024 B'Society. All rights reserved."
+    "rights": "© 2024 B'Society . All rights reserved."
   },
   "admin": {
     "dashboard": "Dashboard",
