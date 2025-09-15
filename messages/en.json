@@ -199,7 +199,7 @@
       "subtitle": "Multiple ways to reach us",
       "address": {
         "title": "Visit Us",
-        "content": "Tanta - Geish street in front of 306\nMansoura 1 - In front of Ramada Hotel Mashaya "
+        "content": "Tanta - Geish street in front of 306\n                             Mansoura 1 - In front of Ramada Hotel Mashaya "
       },
       "phone": {
         "title": "Call Us",
@@ -215,7 +215,7 @@
       }
     },
     "map": {
-      "title": "Find Us",
+      "title": "Find Us",           
       "subtitle": "Tanta - Geish street in front of 306",
       "placeholder": "Interactive map will be displayed here"
     },
