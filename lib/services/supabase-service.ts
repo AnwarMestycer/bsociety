@@ -56,42 +56,78 @@ export interface Category {
   name_en: string
   name_ar: string
 }
-
-export async function getProducts() {
-  const supabase = createClient()
-
-  const { data, error } = await supabase
-    .from("products")
-    .select(`
-      *,
-      categories (
-        id,
-        name_en,
-        name_ar
-      )
-    `)
-    .eq("is_available", true)
-    .order("created_at", { ascending: true })
-
-  if (error) {
-    console.error("Error fetching products:", error)
-    throw error
-  }
-
-  return data as Product[]
+export interface Branch {
+  id: string
+  name_en: string
+  name_ar: string
+  address_en?: string
+  address_ar?: string
+  phone?: string
+  created_at?: string
+  updated_at?: string
 }
 
-export async function getCategories() {
-  const supabase = createClient()
+export async function getBranches(): Promise<Branch[]> {
+    const supabase = createClient()
 
-  const { data, error } = await supabase.from("categories").select("*").order("name_en", { ascending: true })
+  try {
+    const { data, error } = await supabase
+      .from('branches')
+      .select('*')
+      .order('name_en')
 
-  if (error) {
-    console.error("Error fetching categories:", error)
+    if (error) {
+      console.error('Error fetching branches:', error)
+      throw error
+    }
+
+    return data || []
+  } catch (error) {
+    console.error('Error fetching branches:', error)
     throw error
   }
+}
 
-  return data as Category[]
+export async function getCategories(): Promise<Category[]> {
+  const supabase = createClient()
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .select('*')
+      .order('name_en')
+
+    if (error) {
+      console.error('Error fetching categories:', error)
+      throw error
+    }
+
+    return data || []
+  } catch (error) {
+    console.error('Error fetching categories:', error)
+    throw error
+  }
+}
+
+export async function getProducts(): Promise<Product[]> {
+    const supabase = createClient()
+
+  try {
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('is_available', true)
+      .order('name_en')
+
+    if (error) {
+      console.error('Error fetching products:', error)
+      throw error
+    }
+
+    return data || []
+  } catch (error) {
+    console.error('Error fetching products:', error)
+    throw error
+  }
 }
 
 export async function getRooms() {

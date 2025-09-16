@@ -48,11 +48,19 @@ import {
   Cake,
   Glasses,
   Loader2,
+  MapPin,
+  Filter,
 } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 
 interface Category {
+  id: string;
+  name_en: string;
+  name_ar: string;
+}
+
+interface Branch {
   id: string;
   name_en: string;
   name_ar: string;
@@ -66,10 +74,12 @@ interface Product {
   description_ar?: string;
   price: number;
   category_id: string;
+  branch_id: string;
   image_url?: string;
   is_available: boolean;
   created_at: string;
-  categories?: Category; // Join with categories table
+  categories?: Category;
+  branches?: Branch;
 }
 
 interface ProductFormData {
@@ -79,6 +89,7 @@ interface ProductFormData {
   description_ar: string;
   price: number;
   category_id: string;
+  branch_id: string;
   image_url: string;
   is_available: boolean;
 }
@@ -86,6 +97,8 @@ interface ProductFormData {
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [selectedBranch, setSelectedBranch] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -99,15 +112,16 @@ export default function ProductsPage() {
     description_ar: "",
     price: 0,
     category_id: "",
+    branch_id: "",
     image_url: "",
     is_available: true,
   });
 
   const supabase = createClient();
 
-  // Fetch categories and products on component mount
+  // Fetch categories, branches, and products on component mount
   useEffect(() => {
-    Promise.all([fetchCategories(), fetchProducts()]);
+    Promise.all([fetchCategories(), fetchBranches(), fetchProducts()]);
   }, []);
 
   const fetchCategories = async () => {
@@ -122,7 +136,6 @@ export default function ProductsPage() {
         toast.error("Failed to fetch categories");
       } else {
         setCategories(data || []);
-        // Set default category if available
         if (data && data.length > 0 && !formData.category_id) {
           setFormData(prev => ({ ...prev, category_id: data[0].id }));
         }
@@ -133,6 +146,28 @@ export default function ProductsPage() {
     }
   };
 
+  const fetchBranches = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("branches")
+        .select("*")
+        .order("name_en", { ascending: true });
+
+      if (error) {
+        console.error("Error fetching branches:", error);
+        toast.error("Failed to fetch branches");
+      } else {
+        setBranches(data || []);
+        if (data && data.length > 0 && !formData.branch_id) {
+          setFormData(prev => ({ ...prev, branch_id: data[0].id }));
+        }
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      toast.error("Failed to fetch branches");
+    }
+  };
+
   const fetchProducts = async () => {
     try {
       const { data, error } = await supabase
@@ -140,6 +175,11 @@ export default function ProductsPage() {
         .select(`
           *,
           categories (
+            id,
+            name_en,
+            name_ar
+          ),
+          branches (
             id,
             name_en,
             name_ar
@@ -169,6 +209,7 @@ export default function ProductsPage() {
       description_ar: "",
       price: 0,
       category_id: categories.length > 0 ? categories[0].id : "",
+      branch_id: branches.length > 0 ? branches[0].id : "",
       image_url: "",
       is_available: true,
     });
@@ -207,6 +248,11 @@ export default function ProductsPage() {
             id,
             name_en,
             name_ar
+          ),
+          branches (
+            id,
+            name_en,
+            name_ar
           )
         `)
         .single();
@@ -215,7 +261,6 @@ export default function ProductsPage() {
         console.error("Error adding product:", error);
         toast.error("Failed to add product");
       } else {
-        // Update local state instantly
         setProducts((prev) => [data, ...prev]);
         toast.success("Product added successfully!");
         setIsAddModalOpen(false);
@@ -244,6 +289,11 @@ export default function ProductsPage() {
             id,
             name_en,
             name_ar
+          ),
+          branches (
+            id,
+            name_en,
+            name_ar
           )
         `)
         .single();
@@ -252,7 +302,6 @@ export default function ProductsPage() {
         console.error("Error updating product:", error);
         toast.error("Failed to update product");
       } else {
-        // Update local state instantly
         setProducts((prev) =>
           prev.map((p) => (p.id === selectedProduct.id ? data : p))
         );
@@ -283,7 +332,6 @@ export default function ProductsPage() {
         console.error("Error deleting product:", error);
         toast.error("Failed to delete product");
       } else {
-        // Update local state instantly
         setProducts((prev) => prev.filter((p) => p.id !== selectedProduct.id));
         toast.success("Product deleted successfully!");
         setIsDeleteDialogOpen(false);
@@ -311,6 +359,7 @@ export default function ProductsPage() {
       description_ar: product.description_ar || "",
       price: product.price,
       category_id: product.category_id,
+      branch_id: product.branch_id,
       image_url: product.image_url || "",
       is_available: product.is_available,
     });
@@ -352,6 +401,15 @@ export default function ProductsPage() {
     return product.categories?.name_en || "Unknown Category";
   };
 
+  const getBranchName = (product: Product) => {
+    return product.branches?.name_en || "Unknown Branch";
+  };
+
+  // Filter products by selected branch
+  const filteredProducts = selectedBranch === "all" 
+    ? products 
+    : products.filter(product => product.branch_id === selectedBranch);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -362,6 +420,10 @@ export default function ProductsPage() {
 
   function handleCategoryChange(value: string): void {
     setFormData((prev) => ({ ...prev, category_id: value }));
+  }
+
+  function handleBranchChange(value: string): void {
+    setFormData((prev) => ({ ...prev, branch_id: value }));
   }
 
   function handleSwitchChange(checked: boolean): void {
@@ -386,9 +448,37 @@ export default function ProductsPage() {
         </Button>
       </div>
 
-      {products && products.length > 0 ? (
+      {/* Branch Filter */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-4">
+            <Filter className="h-5 w-5 text-gray-500" />
+            <Label htmlFor="branch-filter" className="font-medium">
+              Filter by Branch:
+            </Label>
+            <Select value={selectedBranch} onValueChange={setSelectedBranch}>
+              <SelectTrigger className="w-64">
+                <SelectValue placeholder="Select branch" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Branches</SelectItem>
+                {branches.map((branch) => (
+                  <SelectItem key={branch.id} value={branch.id}>
+                    {branch.name_en} / {branch.name_ar}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span className="text-sm text-gray-500">
+              Showing {filteredProducts.length} of {products.length} products
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {filteredProducts && filteredProducts.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => (
+          {filteredProducts.map((product) => (
             <Card key={product.id} className="overflow-hidden">
               <div className="relative h-48">
                 <Image
@@ -397,10 +487,14 @@ export default function ProductsPage() {
                   fill
                   className="object-cover"
                 />
-                <div className="absolute top-2 right-2">
+                <div className="absolute top-2 right-2 flex gap-2 flex-col">
                   <Badge className={getCategoryColor(getCategoryName(product))}>
                     {getCategoryIcon(getCategoryName(product))}
                     <span className="ml-1">{getCategoryName(product)}</span>
+                  </Badge>
+                  <Badge variant="outline" className="bg-white/90">
+                    <MapPin className="h-3 w-3 mr-1" />
+                    {getBranchName(product)}
                   </Badge>
                 </div>
               </div>
@@ -421,6 +515,10 @@ export default function ProductsPage() {
                     >
                       {product.is_available ? "Available" : "Unavailable"}
                     </Badge>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">Branch:</span>
+                    <span className="text-sm font-medium">{getBranchName(product)}</span>
                   </div>
                   {product.description_en && (
                     <p className="text-sm text-gray-600 mt-2 line-clamp-2">
@@ -456,10 +554,13 @@ export default function ProductsPage() {
           <CardContent>
             <Coffee className="h-16 w-16 mx-auto text-gray-400 mb-4" />
             <h3 className="text-lg font-semibold text-gray-600 mb-2">
-              No Products Found
+              {selectedBranch === "all" ? "No Products Found" : "No Products in Selected Branch"}
             </h3>
             <p className="text-gray-500 mb-4">
-              Start by adding your first product to the menu.
+              {selectedBranch === "all" 
+                ? "Start by adding your first product to the menu."
+                : "No products available for the selected branch. Try selecting a different branch or add products to this branch."
+              }
             </p>
             <Button onClick={openAddModal}>
               <Plus className="h-4 w-4 mr-2" />
@@ -535,6 +636,25 @@ export default function ProductsPage() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="add_branch">Branch</Label>
+              <Select
+                value={formData.branch_id}
+                onValueChange={handleBranchChange}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select branch" />
+                </SelectTrigger>
+                <SelectContent>
+                  {branches.map((branch) => (
+                    <SelectItem key={branch.id} value={branch.id}>
+                      {branch.name_en} / {branch.name_ar}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="add_image_url">Image URL</Label>
               <Input
                 id="add_image_url"
@@ -586,7 +706,7 @@ export default function ProductsPage() {
             </Button>
             <Button
               onClick={handleAddProduct}
-              disabled={isSubmitting || !formData.name_en || !formData.name_ar || !formData.category_id}
+              disabled={isSubmitting || !formData.name_en || !formData.name_ar || !formData.category_id || !formData.branch_id}
             >
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -663,6 +783,25 @@ export default function ProductsPage() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="edit_branch">Branch</Label>
+              <Select
+                value={formData.branch_id}
+                onValueChange={handleBranchChange}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select branch" />
+                </SelectTrigger>
+                <SelectContent>
+                  {branches.map((branch) => (
+                    <SelectItem key={branch.id} value={branch.id}>
+                      {branch.name_en} / {branch.name_ar}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="edit_image_url">Image URL</Label>
               <Input
                 id="edit_image_url"
@@ -718,7 +857,7 @@ export default function ProductsPage() {
             </Button>
             <Button
               onClick={handleEditProduct}
-              disabled={isSubmitting || !formData.name_en || !formData.name_ar || !formData.category_id}
+              disabled={isSubmitting || !formData.name_en || !formData.name_ar || !formData.category_id || !formData.branch_id}
             >
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

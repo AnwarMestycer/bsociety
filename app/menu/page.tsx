@@ -3,15 +3,17 @@
 import { useState, useMemo, useEffect } from "react"
 import { ProductCard } from "@/components/menu/product-card"
 import { MenuFilters } from "@/components/menu/menu-filters"
-import { getProducts, getCategories, type Product, type Category } from "@/lib/services/supabase-service"
+import { getProducts, getCategories, getBranches, type Product, type Category, type Branch } from "@/lib/services/supabase-service"
 import { Loader2 } from "lucide-react"
 import { useLocale } from "next-intl"
 
 export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState("all")
+  const [selectedBranch, setSelectedBranch] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [branches, setBranches] = useState<Branch[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const language = useLocale() // This will be dynamic with i18n later
@@ -20,10 +22,15 @@ export default function MenuPage() {
     async function fetchData() {
       try {
         setLoading(true)
-        const [productsData, categoriesData] = await Promise.all([getProducts(), getCategories()])
+        const [productsData, categoriesData, branchesData] = await Promise.all([
+          getProducts(), 
+          getCategories(),
+          getBranches()
+        ])
 
         setProducts(productsData)
         setCategories([{ id: "all", name_en: "All Items", name_ar: "جميع العناصر" }, ...categoriesData])
+        setBranches([{ id: "all", name_en: "All Branches", name_ar: "جميع الفروع" }, ...branchesData])
       } catch (err) {
         console.error("Error fetching menu data:", err)
         setError("Failed to load menu data")
@@ -43,6 +50,13 @@ export default function MenuPage() {
       filtered = filtered.filter((product) => product.category_id === selectedCategory)
     }
 
+    // Filter by branch
+    if (selectedBranch !== "all") {
+      filtered = filtered.filter((product) => 
+        product.branch_id === null || product.branch_id === selectedBranch
+      )
+    }
+
     // Filter by search query
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase()
@@ -56,7 +70,7 @@ export default function MenuPage() {
     }
 
     return filtered
-  }, [products, selectedCategory, searchQuery])
+  }, [products, selectedCategory, selectedBranch, searchQuery])
 
   if (loading) {
     return (
@@ -100,17 +114,20 @@ export default function MenuPage() {
         <MenuFilters
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
+          selectedBranch={selectedBranch}
+          onBranchChange={setSelectedBranch}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           language={language}
           categories={categories}
+          branches={branches}
         />
       </div>
 
       {/* Products Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {filteredProducts.map((product) => (
-          <ProductCard key={product.id} product={product} language={language} />
+          <ProductCard key={product.id} product={product} language={language} branches={branches} />
         ))}
       </div>
 
@@ -122,8 +139,8 @@ export default function MenuPage() {
           </p>
           <p className="text-sm text-muted-foreground mt-2">
             {language === "ar"
-              ? "جرب البحث بكلمات مختلفة أو اختر فئة أخرى"
-              : "Try searching with different keywords or select another category"}
+              ? "جرب البحث بكلمات مختلفة أو اختر فئة أخرى أو فرعًا آخر"
+              : "Try searching with different keywords or select another category or branch"}
           </p>
         </div>
       )}
