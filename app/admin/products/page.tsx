@@ -80,6 +80,7 @@ interface Product {
   created_at: string;
   categories?: Category;
   branches?: Branch;
+  branch_id: string;
 }
 
 interface ProductFormData {

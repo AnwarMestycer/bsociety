@@ -15,6 +15,7 @@ export interface Product {
     name_en: string
     name_ar: string
   }
+  branch_id: string
 }
 
 export interface Room {
