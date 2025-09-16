@@ -74,7 +74,6 @@ interface Product {
   description_ar?: string;
   price: number;
   category_id: string;
-  branch_id: string;
   image_url?: string;
   is_available: boolean;
   created_at: string;
