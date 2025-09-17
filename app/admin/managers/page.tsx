@@ -83,13 +83,9 @@ export default function UserManagement() {
       } = await supabase.auth.getSession();
       
       if (!session) {
-        console.log("No session found, redirecting to login");
         router.push("/auth/login");
         return;
       }
-
-      console.log("Current user ID:", session.user.id);
-      console.log("Current user email:", session.user.email);
       setCurrentUserId(session.user.id);
 
       const { data: profile, error: profileError } = await supabase
@@ -97,8 +93,6 @@ export default function UserManagement() {
         .select("role")
         .eq("auth_id", session.user.id)
         .single();
-
-      console.log("Profile query result:", { profile, profileError });
 
       if (profileError) {
         console.error("Profile error:", profileError);
@@ -110,7 +104,6 @@ export default function UserManagement() {
       }
 
       if (profile?.role !== "ADMIN") {
-        console.log("User role is not ADMIN:", profile?.role);
         router.push("/admin");
         toast({
           title: "Access Denied",
@@ -119,7 +112,6 @@ export default function UserManagement() {
         return;
       }
 
-      console.log("Admin privileges confirmed");
       setCurrentUserRole("ADMIN");
     } catch (error) {
       console.error("Error checking permissions:", error);
@@ -135,7 +127,6 @@ export default function UserManagement() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      console.log("Fetched users:", data);
       setUsers(data || []);
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -163,8 +154,6 @@ export default function UserManagement() {
         throw new Error("Authentication required");
       }
 
-      // Debug: Check if user exists before creating
-      console.log("Checking if user exists before creation...");
       const { data: existingUser } = await supabase
         .from('users')
         .select('id, email, auth_id')
@@ -172,21 +161,12 @@ export default function UserManagement() {
         .single();
 
       if (existingUser) {
-        console.log("User already exists in public.users:", existingUser);
         toast({
           title: "Error",
           description: "User with this email already exists in users table",
         });
         return;
       }
-
-      console.log("Making API call to create user...");
-      console.log("Request data:", {
-        email: formData.email,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        role: formData.role,
-      });
 
       const response = await fetch("/api/admin/create-user", {
         method: "POST",
@@ -204,8 +184,6 @@ export default function UserManagement() {
       });
 
       const result = await response.json();
-      console.log("API Response:", result);
-      console.log("Response status:", response.status);
 
       if (!response.ok) {
         throw new Error(result.error || "Failed to create user");
@@ -275,8 +253,6 @@ export default function UserManagement() {
         throw new Error("Authentication required");
       }
 
-      console.log("Making API call to delete user:", userId);
-
       const response = await fetch("/api/admin/delete-user", {
         method: "DELETE",
         headers: {
@@ -287,7 +263,6 @@ export default function UserManagement() {
       });
 
       const result = await response.json();
-      console.log("Delete API Response:", result);
 
       if (!response.ok) {
         throw new Error(result.error || "Failed to delete user");

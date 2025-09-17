@@ -4,13 +4,31 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import { ShoppingBag, Package, Clock, AlertCircle, MapPin, Truck } from "lucide-react";
+import { BranchFilter } from "../components/branchFilters";
 
-export default async function OrdersPage() {
+interface OrdersPageProps {
+  searchParams: {
+    branch_id?: string;
+  };
+}
+
+export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const supabase = await createClient();
+  const selectedBranchId = searchParams.branch_id;
 
   try {
-    // Fetch orders with branch information using a join
-    const { data: orders, error } = await supabase
+    // Fetch all branches for the filter
+    const { data: branches, error: branchesError } = await supabase
+      .from("branches")
+      .select("id, name_en")
+      .order("name_en");
+
+    if (branchesError) {
+      console.error("Error fetching branches:", branchesError);
+    }
+
+    // Build the orders query
+    let ordersQuery = supabase
       .from("orders")
       .select(`
         *,
@@ -22,7 +40,15 @@ export default async function OrdersPage() {
           address_ar,
           branch_phone
         )
-      `)
+      `);
+
+    // Apply branch filter if selected
+    if (selectedBranchId) {
+      ordersQuery = ordersQuery.eq("branch_id", selectedBranchId);
+    }
+
+    // Execute the query
+    const { data: orders, error } = await ordersQuery
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -75,6 +101,9 @@ export default async function OrdersPage() {
       return new Date(dateString).toLocaleString();
     };
 
+    // Get selected branch name for display
+    const selectedBranch = branches?.find(branch => branch.id === selectedBranchId);
+
     return (
       <div className="space-y-6">
         <div>
@@ -82,9 +111,22 @@ export default async function OrdersPage() {
           <p className="text-gray-600">
             Manage customer orders and update their status
           </p>
-          <p className="text-sm text-gray-500 mt-1">
-            Total orders found: {orders?.length || 0}
-          </p>
+          <div className="flex items-center justify-between mt-4">
+            <p className="text-sm text-gray-500">
+              Total orders found: {orders?.length || 0}
+              {selectedBranch && (
+                <span className="ml-2 text-blue-600 font-medium">
+                  (Filtered by: {selectedBranch.name_en})
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {/* Branch Filter */}
+        <div className="bg-white border rounded-lg p-4">
+          <h3 className="text-sm font-medium text-gray-700 mb-3">Filter by Branch</h3>
+          <BranchFilter branches={branches || []} selectedBranchId={selectedBranchId} />
         </div>
 
         {orders && orders.length > 0 ? (
@@ -113,38 +155,77 @@ export default async function OrdersPage() {
                         </Badge>
                       </div>
                       
-                      {/* Show delivery address for delivery orders */}
-                      {order.order_type === "delivery" && order.delivery_address && (
-                        <p className="text-sm text-gray-600">
-                          📍 {order.delivery_address}
-                        </p>
-                      )}
-                      
-                      {/* Show branch information for pickup orders */}
-                      {order.order_type === "pickup" && order.branches && (
-                        <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mt-2">
-                          <p className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-1">
+                      {/* Always show branch information */}
+                      {order.branches && (
+                        <div className={`border rounded-lg p-3 mt-2 ${
+                          order.order_type === "delivery" 
+                            ? "bg-blue-50 border-blue-200" 
+                            : "bg-purple-50 border-purple-200"
+                        }`}>
+                          <p className={`text-sm font-medium mb-2 flex items-center gap-1 ${
+                            order.order_type === "delivery" 
+                              ? "text-blue-800" 
+                              : "text-purple-800"
+                          }`}>
                             <MapPin className="h-3 w-3" />
-                            Pickup Branch:
+                            {order.order_type === "delivery" ? "Preparing Branch:" : "Pickup Branch:"}
                           </p>
-                          <p className="text-sm text-purple-700 font-medium">
+                          <p className={`text-sm font-medium ${
+                            order.order_type === "delivery" 
+                              ? "text-blue-700" 
+                              : "text-purple-700"
+                          }`}>
                             {order.branches.name_en}
                           </p>
-                          <p className="text-xs text-purple-600">
+                          <p className={`text-xs ${
+                            order.order_type === "delivery" 
+                              ? "text-blue-600" 
+                              : "text-purple-600"
+                          }`}>
                             📞 {order.branches.branch_phone}
                           </p>
                           
-                          {/* Customer pickup information */}
-                          <div className="mt-2 pt-2 border-t border-purple-200">
-                            <p className="text-xs font-medium text-purple-800 mb-1">Customer Info:</p>
-                            <p className="text-xs text-purple-700">
+                          {/* Show delivery address for delivery orders */}
+                          {order.order_type === "delivery" && order.delivery_address && (
+                            <div className="mt-2 pt-2 border-t border-blue-200">
+                              <p className="text-xs font-medium text-blue-800 mb-1">Delivery Address:</p>
+                              <p className="text-xs text-blue-700">
+                                📍 {order.delivery_address}
+                              </p>
+                            </div>
+                          )}
+                          
+                          {/* Customer information */}
+                          <div className={`mt-2 pt-2 border-t ${
+                            order.order_type === "delivery" 
+                              ? "border-blue-200" 
+                              : "border-purple-200"
+                          }`}>
+                            <p className={`text-xs font-medium mb-1 ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-800" 
+                                : "text-purple-800"
+                            }`}>Customer Info:</p>
+                            <p className={`text-xs ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-700" 
+                                : "text-purple-700"
+                            }`}>
                               👤 {order.customer_name || "No name"}
                             </p>
-                            <p className="text-xs text-purple-700">
+                            <p className={`text-xs ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-700" 
+                                : "text-purple-700"
+                            }`}>
                               📱 {order.customer_phone || "No phone"}
                             </p>
                             {order.customer_email && (
-                              <p className="text-xs text-purple-700">
+                              <p className={`text-xs ${
+                                order.order_type === "delivery" 
+                                  ? "text-blue-700" 
+                                  : "text-purple-700"
+                              }`}>
                                 ✉️ {order.customer_email}
                               </p>
                             )}
@@ -153,37 +234,87 @@ export default async function OrdersPage() {
                       )}
                       
                       {/* Show fallback branch info if branches relation is null but branch_name exists */}
-                      {order.order_type === "pickup" && !order.branches && order.branch_name && (
-                        <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mt-2">
-                          <p className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-1">
+                      {!order.branches && order.branch_name && (
+                        <div className={`border rounded-lg p-3 mt-2 ${
+                          order.order_type === "delivery" 
+                            ? "bg-blue-50 border-blue-200" 
+                            : "bg-purple-50 border-purple-200"
+                        }`}>
+                          <p className={`text-sm font-medium mb-2 flex items-center gap-1 ${
+                            order.order_type === "delivery" 
+                              ? "text-blue-800" 
+                              : "text-purple-800"
+                          }`}>
                             <MapPin className="h-3 w-3" />
-                            Pickup Branch:
+                            {order.order_type === "delivery" ? "Preparing Branch:" : "Pickup Branch:"}
                           </p>
-                          <p className="text-sm text-purple-700 font-medium">
+                          <p className={`text-sm font-medium ${
+                            order.order_type === "delivery" 
+                              ? "text-blue-700" 
+                              : "text-purple-700"
+                          }`}>
                             {order.branch_name}
                           </p>
                           {order.branch_address && (
-                            <p className="text-xs text-purple-600">
+                            <p className={`text-xs ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-600" 
+                                : "text-purple-600"
+                            }`}>
                               {order.branch_address}
                             </p>
                           )}
                           {order.branch_phone && (
-                            <p className="text-xs text-purple-600">
+                            <p className={`text-xs ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-600" 
+                                : "text-purple-600"
+                            }`}>
                               📞 {order.branch_phone}
                             </p>
                           )}
                           
-                          {/* Customer pickup information */}
-                          <div className="mt-2 pt-2 border-t border-purple-200">
-                            <p className="text-lg font-medium text-purple-800 mb-1">Customer Info:</p>
-                            <p className="text-md text-purple-700">
+                          {/* Show delivery address for delivery orders */}
+                          {order.order_type === "delivery" && order.delivery_address && (
+                            <div className="mt-2 pt-2 border-t border-blue-200">
+                              <p className="text-xs font-medium text-blue-800 mb-1">Delivery Address:</p>
+                              <p className="text-xs text-blue-700">
+                                📍 {order.delivery_address}
+                              </p>
+                            </div>
+                          )}
+                          
+                          {/* Customer information */}
+                          <div className={`mt-2 pt-2 border-t ${
+                            order.order_type === "delivery" 
+                              ? "border-blue-200" 
+                              : "border-purple-200"
+                          }`}>
+                            <p className={`text-xs font-medium mb-1 ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-800" 
+                                : "text-purple-800"
+                            }`}>Customer Info:</p>
+                            <p className={`text-xs ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-700" 
+                                : "text-purple-700"
+                            }`}>
                               👤 {order.customer_name || "No name"}
                             </p>
-                            <p className="text-md text-purple-700">
+                            <p className={`text-xs ${
+                              order.order_type === "delivery" 
+                                ? "text-blue-700" 
+                                : "text-purple-700"
+                            }`}>
                               📱 {order.customer_phone || "No phone"}
                             </p>
                             {order.customer_email && (
-                              <p className="text-md text-purple-700">
+                              <p className={`text-xs ${
+                                order.order_type === "delivery" 
+                                  ? "text-blue-700" 
+                                  : "text-purple-700"
+                              }`}>
                                 ✉️ {order.customer_email}
                               </p>
                             )}
@@ -279,7 +410,10 @@ export default async function OrdersPage() {
                 No Orders Found
               </h3>
               <p className="text-gray-500 mb-6">
-                Customer orders will appear here when they place them.
+                {selectedBranch 
+                  ? `No orders found for ${selectedBranch.name_en}. Try selecting a different branch or clear the filter.`
+                  : "Customer orders will appear here when they place them."
+                }
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-4 text-sm text-gray-500">
                 <div className="flex items-center gap-2">
@@ -312,8 +446,8 @@ export default async function OrdersPage() {
             An unexpected error occurred:{" "}
             {error instanceof Error ? error.message : "Unknown error"}
           </AlertDescription>
-          </Alert>
-        </div>
-      );
-    }
+        </Alert>
+      </div>
+    );
+  }
 }
