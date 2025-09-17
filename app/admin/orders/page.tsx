@@ -7,14 +7,15 @@ import { ShoppingBag, Package, Clock, AlertCircle, MapPin, Truck } from "lucide-
 import { BranchFilter } from "../components/branchFilters";
 
 interface OrdersPageProps {
-  searchParams: {
+  searchParams: Promise<{
     branch_id?: string;
-  };
+  }>;
 }
 
 export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const supabase = await createClient();
-  const selectedBranchId = searchParams.branch_id;
+  const resolvedSearchParams = await searchParams; 
+  const selectedBranchId = resolvedSearchParams.branch_id;
 
   try {
     // Fetch all branches for the filter
