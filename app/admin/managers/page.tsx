@@ -39,9 +39,11 @@ import { Badge } from "@/components/ui/badge";
 import { Users, Plus, Edit, Trash2, Mail, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 interface User {
   id: string;
+  auth_id: string;
   email: string;
   role: "ADMIN" | "MANAGER";
   first_name?: string;
@@ -58,6 +60,9 @@ export default function UserManagement() {
     "ADMIN" | "MANAGER" | null
   >(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [currentUserAuthId, setCurrentUserAuthId] = useState<string | null>(
+    null
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const supabase = createClient();
@@ -73,24 +78,30 @@ export default function UserManagement() {
 
   useEffect(() => {
     checkUserPermissions();
-    fetchUsers();
   }, []);
+
+  useEffect(() => {
+    if (currentUserRole === "ADMIN") {
+      fetchUsers();
+    }
+  }, [currentUserRole]);
 
   const checkUserPermissions = async () => {
     try {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      
+
       if (!session) {
         router.push("/auth/login");
         return;
       }
-      setCurrentUserId(session.user.id);
+
+      setCurrentUserAuthId(session.user.id);
 
       const { data: profile, error: profileError } = await supabase
         .from("users")
-        .select("role")
+        .select("id, role")
         .eq("auth_id", session.user.id)
         .single();
 
@@ -113,9 +124,12 @@ export default function UserManagement() {
       }
 
       setCurrentUserRole("ADMIN");
+      setCurrentUserId(profile.id);
     } catch (error) {
       console.error("Error checking permissions:", error);
       router.push("/admin");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -134,13 +148,13 @@ export default function UserManagement() {
         title: "Error",
         description: "Failed to load users",
       });
-    } finally {
-      setLoading(false);
     }
   };
 
   const getAuthToken = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     return session?.access_token;
   };
 
@@ -149,41 +163,24 @@ export default function UserManagement() {
     setIsSubmitting(true);
 
     try {
-      const token = await getAuthToken();
-      if (!token) {
-        throw new Error("Authentication required");
-      }
+      // Build the request body
+      const body = {
+        email: formData.email,
+        password: formData.password,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        role: formData.role,
+      };
 
-      const { data: existingUser } = await supabase
-        .from('users')
-        .select('id, email, auth_id')
-        .eq('email', formData.email)
-        .single();
-
-      if (existingUser) {
-        toast({
-          title: "Error",
-          description: "User with this email already exists in users table",
-        });
-        return;
-      }
-
+      // Call your server-side API route
       const response = await fetch("/api/admin/create-user", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          role: formData.role,
-          password: formData.password
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
 
       const result = await response.json();
+      console.log(result);
 
       if (!response.ok) {
         throw new Error(result.error || "Failed to create user");
@@ -193,9 +190,10 @@ export default function UserManagement() {
         title: "User Created",
         description: "User created successfully",
       });
+
       setIsDialogOpen(false);
       resetForm();
-      fetchUsers();
+      fetchUsers(); // refresh the table
     } catch (error: any) {
       console.error("Error creating user:", error);
       toast({
@@ -244,8 +242,22 @@ export default function UserManagement() {
     }
   };
 
-  const handleDeleteUser = async (userId: string) => {
-    if (!confirm("Are you sure you want to delete this user?")) return;
+  const handleDeleteUser = async (user: User) => {
+    // Prevent self-deletion
+    if (user.auth_id === currentUserAuthId) {
+      toast({
+        title: "Error",
+        description: "You cannot delete your own account",
+      });
+      return;
+    }
+
+    if (
+      !confirm(
+        "Are you sure you want to delete this user? This action cannot be undone."
+      )
+    )
+      return;
 
     try {
       const token = await getAuthToken();
@@ -253,20 +265,8 @@ export default function UserManagement() {
         throw new Error("Authentication required");
       }
 
-      const response = await fetch("/api/admin/delete-user", {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ userId }),
-      });
+      await supabase.from("users").delete().eq("id", user.id);
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to delete user");
-      }
 
       toast({
         title: "User Deleted",
@@ -315,26 +315,6 @@ export default function UserManagement() {
         </div>
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (currentUserRole !== "ADMIN") {
-    return (
-      <div className="space-y-8">
-        <div className="text-center py-12">
-          <Shield className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-          <h3 className="text-lg font-medium text-gray-600">Access Denied</h3>
-          <p className="text-gray-500">
-            You need admin privileges to access this page.
-          </p>
-          {currentUserId && (
-            <div className="mt-4 text-sm text-gray-400">
-              <p>Your user ID: {currentUserId}</p>
-              <p>Please ensure your user record exists in the users table with ADMIN role.</p>
-            </div>
-          )}
         </div>
       </div>
     );
@@ -471,12 +451,11 @@ export default function UserManagement() {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting 
-                    ? "Processing..." 
-                    : editingUser 
-                      ? "Update User" 
-                      : "Create User"
-                  }
+                  {isSubmitting
+                    ? "Processing..."
+                    : editingUser
+                      ? "Update User"
+                      : "Create User"}
                 </Button>
               </div>
             </form>
@@ -518,6 +497,11 @@ export default function UserManagement() {
                       <div className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-gray-400" />
                         {user.email}
+                        {user.auth_id === currentUserAuthId && (
+                          <Badge variant="outline" className="text-xs">
+                            You
+                          </Badge>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -544,8 +528,9 @@ export default function UserManagement() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleDeleteUser(user.id)}
+                          onClick={() => handleDeleteUser(user)}
                           className="text-red-600 hover:text-red-700"
+                          disabled={user.auth_id === currentUserAuthId}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
